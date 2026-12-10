@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { isConvex, type Point, type Quad } from '../../lib/image/perspective';
-import { startingQuad, wholeQuad, type Photo } from '../../lib/image/photo';
+import { spineQuad, startingQuad, wholeQuad, type Photo } from '../../lib/image/photo';
 import { warmUpOcr } from '../../lib/ocr/readCover';
 import controls from '../../ui/controls.module.css';
 import styles from './CropStep.module.css';
@@ -10,6 +10,8 @@ interface Props {
   initialQuad?: Quad;
   onBack: () => void;
   onDone: (quad: Quad) => void;
+  /** what is being framed: a front cover (the default) or a spine */
+  subject?: 'cover' | 'spine';
 }
 
 const CORNERS = ['Top-left', 'Top-right', 'Bottom-right', 'Bottom-left'] as const;
@@ -17,9 +19,9 @@ const LOUPE = 112;
 const ZOOM = 3;
 
 /** Drag four corners onto the cover; the next step flattens it. */
-export function CropStep({ photo, initialQuad, onBack, onDone }: Props) {
+export function CropStep({ photo, initialQuad, onBack, onDone, subject = 'cover' }: Props) {
   const { width: W, height: H } = photo;
-  const [quad, setQuad] = useState<Quad>(() => initialQuad ?? startingQuad(W, H));
+  const [quad, setQuad] = useState<Quad>(() => initialQuad ?? (subject === 'spine' ? spineQuad : startingQuad)(W, H));
   const [active, setActive] = useState<number | null>(null);
   const [frame, setFrame] = useState({ w: 0, h: 0 });
   const stageRef = useRef<HTMLDivElement>(null);
@@ -27,9 +29,9 @@ export function CropStep({ photo, initialQuad, onBack, onDone }: Props) {
   const grab = useRef({ dx: 0, dy: 0 });
   const doneRef = useRef<HTMLButtonElement>(null);
 
-  // Load the OCR engine while the person adjusts corners.
+  // Load the OCR engine while the person adjusts corners (a cover is read next).
   useEffect(() => {
-    warmUpOcr();
+    if (subject === 'cover') warmUpOcr();
     doneRef.current?.focus({ preventScroll: true });
   }, []);
 
@@ -83,12 +85,12 @@ export function CropStep({ photo, initialQuad, onBack, onDone }: Props) {
   return (
     <div className={styles.crop}>
       <p className={styles.hint} aria-live="polite">
-        {valid ? 'Drag the four corners onto the corners of the cover.' : 'The corners cross. Drag them back into place.'}
+        {valid ? `Drag the four corners onto the corners of the ${subject}.` : 'The corners cross. Drag them back into place.'}
       </p>
 
       <div ref={stageRef} className={styles.stage}>
         <div ref={frameRef} className={styles.frame} style={{ width: frame.w, height: frame.h }}>
-          <img src={photo.url} alt="Your photo of the cover" draggable={false} />
+          <img src={photo.url} alt={`Your photo of the ${subject}`} draggable={false} />
           <svg className={styles.overlay} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
             <path
               className={styles.shade}
@@ -140,7 +142,7 @@ export function CropStep({ photo, initialQuad, onBack, onDone }: Props) {
           Use whole photo
         </button>
         <button ref={doneRef} type="button" className={controls.primary} disabled={!valid} onClick={() => onDone(quad)}>
-          Straighten cover
+          {subject === 'spine' ? 'Straighten spine' : 'Straighten cover'}
         </button>
       </div>
     </div>

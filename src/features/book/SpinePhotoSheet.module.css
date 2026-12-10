@@ -1,0 +1,54 @@
+.pick,
+.check {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  min-height: 100%;
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+}
+
+.lead {
+  font-family: var(--font-text);
+  font-size: var(--step-24);
+  font-weight: 480;
+  text-wrap: balance;
+}
+
+.sub {
+  max-width: 28em;
+  color: var(--pencil);
+  text-wrap: balance;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.status:empty {
+  display: none;
+}
+
+/* the two spines standing on a strip of walnut, as on the shelf */
+.stand {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: var(--space-5) var(--space-6) 0;
+  border-bottom: 10px solid var(--walnut);
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--lamp) 25%, var(--bay)), var(--bay));
+}
+
+@media (max-width: 640px) {
+  .actions {
+    display: grid;
+    justify-content: stretch;
+    width: min(100%, 22rem);
+  }
+}

@@ -1,8 +1,22 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import type { Book } from '../../data/types';
-import { layoutSpine } from '../shelf/spineLayout';
-import styles from './CoverObject.module.css';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "motion/react";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import type { Book } from "../../data/types";
+import { layoutSpine } from "../shelf/spineLayout";
+import { useSpinePhoto } from "../shelf/Spine";
+import styles from "./CoverObject.module.css";
 
 interface Props {
   book: Book;
@@ -16,7 +30,8 @@ const TURNED_RY = 18;
 
 /** Heavy enough to feel like a hardback, with one small overshoot when it comes to rest. */
 const SPRING = { stiffness: 170, damping: 19, mass: 1 };
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const clamp = (v: number, lo: number, hi: number) =>
+  Math.min(hi, Math.max(lo, v));
 
 /**
  * The book on its title page, as an object you can pick up: it leans towards
@@ -32,6 +47,7 @@ export function CoverObject({ book, coverUrl, turned }: Props) {
 
   // The spine and depth are the shelf's, scaled up to this cover's size.
   const spine = useMemo(() => layoutSpine(book, 1), [book]);
+  const spinePhoto = useSpinePhoto(book.spinePhotoId);
   const scale = height / spine.height;
   const depth = spine.width * scale;
 
@@ -51,7 +67,13 @@ export function CoverObject({ book, coverUrl, turned }: Props) {
   const rx = reduce ? rxTarget : rxSpring;
   const ry = reduce ? ryTarget : rySpring;
 
-  const drag = useRef<{ id: number; x: number; y: number; rx: number; ry: number } | null>(null);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    rx: number;
+    ry: number;
+  } | null>(null);
   const normalise = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Once the book has opened it turns to rest; before it closes it faces you again.
@@ -87,9 +109,9 @@ export function CoverObject({ book, coverUrl, turned }: Props) {
 
   const style = {
     aspectRatio: book.coverAspect ?? 0.66,
-    '--d': `${depth}px`,
-    '--board': book.spineColor,
-    '--board-fg': book.spineTextColor,
+    "--d": `${depth}px`,
+    "--board": book.spineColor,
+    "--board-fg": book.spineTextColor,
   } as CSSProperties;
 
   return (
@@ -105,15 +127,21 @@ export function CoverObject({ book, coverUrl, turned }: Props) {
         if (e.button !== 0) return;
         e.currentTarget.setPointerCapture(e.pointerId);
         clearTimeout(normalise.current);
-        drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, rx: rxTarget.get(), ry: ryTarget.get() };
-        e.currentTarget.dataset.dragging = '';
+        drag.current = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          rx: rxTarget.get(),
+          ry: ryTarget.get(),
+        };
+        e.currentTarget.dataset.dragging = "";
       }}
       onPointerMove={(e) => {
         const d = drag.current;
         if (d && d.id === e.pointerId) {
           ryTarget.set(d.ry + (e.clientX - d.x) * 0.6);
           rxTarget.set(clamp(d.rx - (e.clientY - d.y) * 0.4, -40, 0));
-        } else if (!d && e.pointerType === 'mouse' && !reduce) {
+        } else if (!d && e.pointerType === "mouse" && !reduce) {
           lean(e);
         }
       }}
@@ -129,14 +157,14 @@ export function CoverObject({ book, coverUrl, turned }: Props) {
         settle();
       }}
       onPointerLeave={(e) => {
-        if (!drag.current && e.pointerType === 'mouse') settle();
+        if (!drag.current && e.pointerType === "mouse") settle();
       }}
       onKeyDown={(e) => {
         const step = { ArrowLeft: -45, ArrowRight: 45 }[e.key];
         if (step !== undefined) ryTarget.set(ryTarget.get() + step);
-        else if (e.key === 'ArrowUp') rxTarget.set(-25);
-        else if (e.key === 'ArrowDown') rxTarget.set(0);
-        else if (e.key === 'Home') settle();
+        else if (e.key === "ArrowUp") rxTarget.set(-25);
+        else if (e.key === "ArrowDown") rxTarget.set(0);
+        else if (e.key === "Home") settle();
         else return;
         e.preventDefault();
       }}
@@ -146,29 +174,44 @@ export function CoverObject({ book, coverUrl, turned }: Props) {
         Turn the book by dragging it, or with the arrow keys.
       </span>
       <span className={styles.shadow} aria-hidden="true" />
-      <motion.div className={styles.box} style={{ rotateX: rx, rotateY: ry }} aria-hidden="true">
+      <motion.div
+        className={styles.box}
+        style={{ rotateX: rx, rotateY: ry }}
+        aria-hidden="true"
+      >
         <div className={styles.back} />
         <div className={styles.top} />
         <div className={styles.fore} />
-        <div className={styles.spine}>
-          <span
-            className={styles.spineTitle}
-            style={{
-              fontSize: spine.title.size * scale,
-              fontStretch: `${spine.title.stretch}%`,
-              maxHeight: spine.titleLength * scale,
-            }}
-          >
-            {spine.title.lines.map((l, i) => (
-              <span key={i}>{l}</span>
-            ))}
-          </span>
-          <span
-            className={styles.spineAuthor}
-            style={{ fontSize: spine.author.size * scale, fontStretch: `${spine.author.stretch}%` }}
-          >
-            {spine.author.text}
-          </span>
+        <div
+          className={styles.spine}
+          data-photo={book.spinePhotoId ? "" : undefined}
+          style={spinePhoto}
+        >
+          {!book.spinePhotoId && (
+            <>
+              <span
+                className={styles.spineTitle}
+                style={{
+                  fontSize: spine.title.size * scale,
+                  fontStretch: `${spine.title.stretch}%`,
+                  maxHeight: spine.titleLength * scale,
+                }}
+              >
+                {spine.title.lines.map((l, i) => (
+                  <span key={i}>{l}</span>
+                ))}
+              </span>
+              <span
+                className={styles.spineAuthor}
+                style={{
+                  fontSize: spine.author.size * scale,
+                  fontStretch: `${spine.author.stretch}%`,
+                }}
+              >
+                {spine.author.text}
+              </span>
+            </>
+          )}
         </div>
         <div className={styles.front}>
           {coverUrl ? (

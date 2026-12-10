@@ -30,6 +30,7 @@ export interface LibraryRepository {
 
   getCover(id: string): Promise<Cover | undefined>;
   putCover(cover: Cover): Promise<void>;
+  deleteCover(id: string): Promise<void>;
 
   deleteShelf(id: string): Promise<void>;
 

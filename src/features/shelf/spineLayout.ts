@@ -80,9 +80,16 @@ const PAD_HEAD = 18; // below the head band
 const PAD_TAIL = 12;
 const GAP = 10;
 
+/** Thickness limits for a photographed spine (a little wider than the page-count range). */
+const SPINE_PHOTO_MIN = 14;
+const SPINE_PHOTO_MAX = 64;
+
 export function layoutSpine(book: Book, scale: number): SpineLayout {
-  const width = Math.round(spineThickness(book.pageCount) * scale);
   const height = Math.round(spineHeight(book.coverAspect) * scale);
+  // A photographed spine stands as thick as it really is, within reason.
+  const width = book.spinePhotoAspect
+    ? Math.round(Math.min(SPINE_PHOTO_MAX, Math.max(SPINE_PHOTO_MIN, spineHeight(book.coverAspect) * book.spinePhotoAspect)) * scale)
+    : Math.round(spineThickness(book.pageCount) * scale);
   const inner = height - (PAD_HEAD + PAD_TAIL) * scale;
 
   // Surname first: it gets at most 30% of the spine.

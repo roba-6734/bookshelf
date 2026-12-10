@@ -4,6 +4,7 @@ import { memo, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'rea
 import type { Book, ReadingStatus } from '../../data/types';
 import type { SpineLayout } from './spineLayout';
 import { arrivalStore } from '../add/arrivalStore';
+import { useCoverUrl } from '../../data/hooks';
 import styles from './Spine.module.css';
 
 interface SpineProps {
@@ -83,6 +84,7 @@ export const Spine = memo(function Spine({
   } as CSSProperties;
 
   const status = statusOf(book);
+  const photo = useSpinePhoto(book.spinePhotoId);
   return (
     <motion.li
       className={styles.slot}
@@ -117,15 +119,23 @@ export const Spine = memo(function Spine({
             onClick={() => onOpen(book.id)}
             onFocus={() => onFocus(book.id)}
             data-spine
+            data-photo={book.spinePhotoId ? '' : undefined}
+            style={photo}
           >
             <span className={styles.sheen} data-part="sheen" aria-hidden="true" />
-            <SpineLettering layout={layout} />
+            {!book.spinePhotoId && <SpineLettering layout={layout} />}
           </button>
         </div>
       </div>
     </motion.li>
   );
 });
+
+/** The real spine, photographed, as the spine's background (its own lettering included). */
+export function useSpinePhoto(id: string | undefined): CSSProperties | undefined {
+  const url = useCoverUrl(id);
+  return url ? { backgroundImage: `url(${url})` } : undefined;
+}
 
 /** The title and surname on a spine, as fitted by layoutSpine. */
 /** Read is the default, so only the other two are spoken. */

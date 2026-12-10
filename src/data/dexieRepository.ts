@@ -81,27 +81,31 @@ export class DexieLibraryRepository implements LibraryRepository {
     return db.transaction('rw', [db.books, db.notes, db.quotes, db.covers], async () => {
       const book = await db.books.get(id);
       if (!book) return undefined;
-      const [note, quotes, cover] = await Promise.all([
+      const [note, quotes, cover, spine] = await Promise.all([
         db.notes.get(id),
         db.quotes.where('bookId').equals(id).toArray(),
         db.covers.get(book.coverBlobId),
+        book.spinePhotoId ? db.covers.get(book.spinePhotoId) : undefined,
       ]);
       await Promise.all([
         db.books.delete(id),
         db.notes.delete(id),
         db.quotes.where('bookId').equals(id).delete(),
         db.covers.delete(book.coverBlobId),
+        book.spinePhotoId ? db.covers.delete(book.spinePhotoId) : undefined,
       ]);
-      return { book, note, quotes, cover: fromStored(cover) };
+      return { book, note, quotes, cover: fromStored(cover), spine: fromStored(spine) };
     });
   }
 
-  async restoreBook({ book, note, quotes, cover: original }: BookBundle) {
+  async restoreBook({ book, note, quotes, cover: original, spine: originalSpine }: BookBundle) {
     const { db } = this;
     // read the bytes first: awaiting anything but IndexedDB inside a transaction ends it
     const cover = original && (await toStored(original));
+    const spine = originalSpine && (await toStored(originalSpine));
     await db.transaction('rw', [db.books, db.notes, db.quotes, db.covers], async () => {
       if (cover) await db.covers.put(cover);
+      if (spine) await db.covers.put(spine);
       if (note) await db.notes.put(note);
       if (quotes.length) await db.quotes.bulkPut(quotes);
       await db.books.put(book);
@@ -148,6 +152,10 @@ export class DexieLibraryRepository implements LibraryRepository {
   async putCover(cover: Cover) {
     await this.db.covers.put(await toStored(cover));
   }
+  async deleteCover(id: string) {
+    await this.db.covers.delete(id);
+  }
+
 
   /** Removes the shelf and takes it off every book that was on it. */
   async deleteShelf(id: string) {

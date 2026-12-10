@@ -21,6 +21,17 @@ describe('DexieLibraryRepository', () => {
     repo = new DexieLibraryRepository(new LibraryDB(`test-${crypto.randomUUID()}`));
   });
 
+  it('deletes and restores a spine photo with its book', async () => {
+    await repo.putCover({ id: 'cover-s', blob: new Blob(['c']), width: 10, height: 15 });
+    await repo.putCover({ id: 'spine-s', blob: new Blob(['s']), width: 4, height: 60 });
+    await repo.putBook({ ...book('s'), spinePhotoId: 'spine-s', spinePhotoAspect: 4 / 60 });
+    const bundle = await repo.deleteBook('s');
+    expect(await repo.getCover('spine-s')).toBeUndefined();
+    expect(bundle!.spine?.id).toBe('spine-s');
+    await repo.restoreBook(bundle!);
+    expect((await repo.getCover('spine-s'))?.height).toBe(60);
+  });
+
   it('arranges books in your order without counting it as an edit', async () => {
     for (const id of ['a', 'b', 'c']) await repo.putBook(book(id));
     await repo.arrangeBooks(['c', 'a', 'b']);

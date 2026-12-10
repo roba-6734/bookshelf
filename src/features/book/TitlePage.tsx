@@ -5,6 +5,8 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { CoverObject } from './CoverObject';
 import { DateSlip } from './DateSlip';
 import { EditDetails } from './EditDetails';
+import { SpinePhotoSheet } from './SpinePhotoSheet';
+import { toast } from '../../ui/toast';
 import { ShelfPicker } from './ShelfPicker';
 import { Rating } from './Rating';
 import { StatusPicker } from './StatusPicker';
@@ -26,6 +28,14 @@ export function TitlePage({ book, coverUrl, titleId, headingRef, settled, onDele
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const editRef = useRef<HTMLButtonElement>(null);
+  const spineRef = useRef<HTMLButtonElement>(null);
+  const [spineSheet, setSpineSheet] = useState(false);
+  const toCloth = async () => {
+    const old = book.spinePhotoId;
+    await library.updateBook(book.id, { spinePhotoId: undefined, spinePhotoAspect: undefined });
+    if (old) await library.deleteCover(old);
+    toast.show('Back to a cloth spine.');
+  };
   const stopEditing = () => {
     setEditing(false);
     requestAnimationFrame(() => editRef.current?.focus());
@@ -67,10 +77,27 @@ export function TitlePage({ book, coverUrl, titleId, headingRef, settled, onDele
         <button ref={editRef} type="button" className={styles.quiet} onClick={() => setEditing(true)} hidden={editing}>
           Edit details
         </button>
+        <button ref={spineRef} type="button" className={styles.quiet} onClick={() => setSpineSheet(true)}>
+          {book.spinePhotoId ? 'Retake spine photo' : 'Photograph the spine'}
+        </button>
+        {book.spinePhotoId && (
+          <button type="button" className={styles.quiet} onClick={() => void toCloth()}>
+            Use a cloth spine
+          </button>
+        )}
         <button type="button" className={`${styles.quiet} ${styles.delete}`} onClick={() => setConfirming(true)}>
           Delete book
         </button>
       </div>
+      {spineSheet && (
+        <SpinePhotoSheet
+          book={book}
+          onClose={() => {
+            setSpineSheet(false);
+            requestAnimationFrame(() => spineRef.current?.focus({ preventScroll: true }));
+          }}
+        />
+      )}
       <ConfirmDialog
         open={confirming}
         title={`Delete ${book.title}?`}

@@ -149,3 +149,8 @@
     linear-gradient(90deg, var(--board) 0 3px, transparent 3px),
     repeating-linear-gradient(0deg, #efe9da 0 1px, #dcd5c2 1px 2px);
 }
+
+.spine[data-photo] {
+  background-size: 100% 100%;
+  background-position: center;
+}

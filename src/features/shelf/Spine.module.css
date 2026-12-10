@@ -243,3 +243,10 @@
   box-shadow: inset -1px 0 0 rgb(0 0 0 / 0.12);
   pointer-events: none;
 }
+
+/* A photographed spine: the photo is the cloth and the lettering; the lamp's
+   sheen and the edge shadow stay, so it sits on the shelf like the others. */
+.spine[data-photo] {
+  background-size: 100% 100%;
+  background-position: center;
+}

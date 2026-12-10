@@ -68,6 +68,19 @@ export function startingQuad(w: number, h: number): Quad {
   ];
 }
 
+/** A narrow frame down the middle, the way a spine usually sits in a photo (either way up). */
+export function spineQuad(w: number, h: number): Quad {
+  const across = w > h; // photographed lying down
+  const ix = across ? w * 0.1 : w * 0.42;
+  const iy = across ? h * 0.42 : h * 0.1;
+  return [
+    { x: ix, y: iy },
+    { x: w - ix, y: iy },
+    { x: w - ix, y: h - iy },
+    { x: ix, y: h - iy },
+  ];
+}
+
 export function wholeQuad(w: number, h: number): Quad {
   return [
     { x: 0, y: 0 },

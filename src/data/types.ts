@@ -27,6 +27,10 @@ export interface Book {
   dateFinished?: string;
   rating?: Rating;
   tags: string[];
+  /** A photo of the real spine (in the covers table), shown on the shelf instead of cloth. */
+  spinePhotoId?: string;
+  /** The spine photo's width / height, standing upright: how thick the book stands. */
+  spinePhotoAspect?: number;
   /** Place in your own arrangement (sort: Your order); unplaced books stand first. */
   shelfOrder?: number;
   createdAt: string;
@@ -75,4 +79,5 @@ export interface BookBundle {
   note?: Note;
   quotes: Quote[];
   cover?: Cover;
+  spine?: Cover;
 }
