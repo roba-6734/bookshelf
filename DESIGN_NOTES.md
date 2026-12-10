@@ -506,3 +506,31 @@ What changed:
 - *A "When did you finish?" step:* Finished already defaults to today, so the step would only add a tap.
 - *Ambient sounds* (rain, fire): these need audio files and a setting. Worth doing later if you want them.
 - *Barcode scanning:* fast where it works, but Safari on the iPhone has no built-in barcode reader. It would need a library, so I'd ask first.
+
+### Safari check, backups, reading status, quotes from photos (2026-12-10)
+
+**Safari's engine (WebKit) in the test suite.** Playwright now has an `iphone` project.
+- *Setup:* it needs `npx playwright install webkit`. On this machine WebKit also needed three system libraries (`libavif16`, `libgav1-1`, `libyuv0`). They aren't installed system-wide: their Ubuntu packages were unpacked into Playwright's WebKit folder.
+- *What it found:* Safari refuses to store Blobs in IndexedDB in private windows. Saving a book failed there, and the dev seed left the page blank.
+- *The fix:* covers are now stored as bytes plus a type, inside the storage layer only. Covers saved as Blobs still load. An error boundary replaces any future blank page with a plain message and Reload.
+- *What it can't check:* this headless WebKit flattens all CSS 3D, even a textbook cube. The tilt and the turning cover stay unverified until you try them on a real iPhone.
+
+**Backup reminder.** The library lives only on the device, so the app suggests a copy in a toast:
+- with 3 or more books and none exported yet;
+- after 10 new books;
+- after 30 days, if anything changed.
+
+It shows at most once a week, never over another message, and never while a book or the add sheet is open. The footer says when the last copy was made. The dates live in localStorage, beside the library rather than in it.
+
+**Reading status.** `Book.status` is `to-read`, `reading` or `read`. It's left absent for read, so existing libraries and backups need no migration.
+- *On the shelf:* Read, Reading and To read tabs sit before your own shelves. They fade at the edge on a phone, where they scroll.
+- *The bookmark:* a book you're reading wears a cream ribbon sticking out of its head, the way a real one does mid-read. Screen readers hear ", reading" or ", to read" after the title.
+- *On the book:* a three-way control on the title page. Starting a book fills in the start date and finishing it the finish date, only if they're empty. Nothing is erased.
+- *Adding a book:* the add form asks the same question, and the date fields follow the answer (none for To read).
+
+**A quote from a photo of the page.** In the quote form, *Read from a photo* opens the camera.
+- *Reading:* the page is read on the device by the same engine as covers. It uses its layout mode for dense text, at 1500px, in about 1s.
+- *Choosing:* each line becomes a toggle. Chosen lines get a violet bar like a pencil bracket in the margin.
+- *Clean-up:* *Use 3 lines* joins them and mends words hyphenated at line breaks. A page number standing alone in the top or bottom margin fills in the page.
+- *Limit:* a single-digit page number is often missed by the engine, so you type it.
+- *Considered:* choosing text by dragging across words. It's fiddly with a thumb and hard to make accessible, whereas toggling lines works with touch, mouse and keyboard alike.
