@@ -6,6 +6,7 @@ import { formatDay } from '../../lib/dates';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/toast';
 import { EXPORTED_EVENT, exportLibrary } from './exportLibrary';
+import { SoundToggle } from './SoundToggle';
 import styles from './LibraryFooter.module.css';
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -80,6 +81,7 @@ export function LibraryFooter({ bookCount }: { bookCount: number }) {
           Import library
         </button>
       </div>
+      {bookCount > 0 && <SoundToggle />}
       <input
         ref={fileRef}
         type="file"
