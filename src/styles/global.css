@@ -10,6 +10,7 @@
 }
 
 html {
+  min-height: 100%;
   /* locking scroll while a book is open must not shift the shelf */
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
@@ -19,7 +20,12 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--color-bg);
+  /* The evening room: lamp light from the upper left on mottled plaster. */
+  background:
+    radial-gradient(ellipse 80% 520px at 18% 0%, color-mix(in srgb, var(--lamp) 10%, transparent), transparent 75%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .22 0 0 0 0 .18 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--color-bg);
+  background-repeat: no-repeat, repeat;
   color: var(--color-text);
   font-family: var(--font-ui);
   font-size: var(--step-16);

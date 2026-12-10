@@ -15,10 +15,22 @@
   --pencil: #5e605b; /* secondary text, page numbers */
   --stamp-violet: #4f3a94; /* the one accent */
   --stamp-violet-press: #3f2e78;
-  --lamp: #f2d9a0; /* only as a faint static glow */
+  --lamp: #f2d9a0; /* the reading lamp: the room's glow and the book in hand */
+
+  /* The evening room around the shelf (the shelf page). Paper surfaces
+     (the open book, sheets, dialogs) keep the daylight palette above. */
+  --room: #1b231e; /* green plaster wall after dark */
+  --room-raised: #26302a; /* fields and quiet buttons on the wall */
+  --room-ink: #ede7da; /* text on the wall: 13:1 */
+  --room-ink-muted: #a7aea3; /* secondary text on the wall: 7.1:1 (6:1 on --room-raised) */
+  --candle: #f1e4c6; /* primary actions in the room, with --room text */
+  --walnut: #6b4529; /* shelf boards */
+  --walnut-light: #8c5f3b; /* board edge catching the light */
+  --walnut-dark: #3d2716; /* board front shadow, uprights */
+  --bay: #243029; /* back of a shelf bay */
 
   /* Semantic aliases */
-  --color-bg: var(--plaster);
+  --color-bg: var(--room);
   --color-text: var(--graphite);
   --color-text-muted: var(--pencil);
   --color-accent: var(--stamp-violet);

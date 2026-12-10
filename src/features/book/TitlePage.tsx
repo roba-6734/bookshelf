@@ -15,10 +15,12 @@ interface Props {
   coverUrl: string | undefined;
   titleId: string;
   headingRef: Ref<HTMLHeadingElement>;
+  /** The book is open and still: the cover may turn to rest. */
+  settled: boolean;
   onDelete: () => void;
 }
 
-export function TitlePage({ book, coverUrl, titleId, headingRef, onDelete }: Props) {
+export function TitlePage({ book, coverUrl, titleId, headingRef, settled, onDelete }: Props) {
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const editRef = useRef<HTMLButtonElement>(null);
@@ -32,7 +34,7 @@ export function TitlePage({ book, coverUrl, titleId, headingRef, onDelete }: Pro
   return (
     <div className={styles.titlePage}>
       <div className={styles.head}>
-        <CoverObject book={book} coverUrl={coverUrl} />
+        <CoverObject book={book} coverUrl={coverUrl} turned={settled} />
         <div className={styles.titleBlock} hidden={editing}>
           <h2
             id={titleId}

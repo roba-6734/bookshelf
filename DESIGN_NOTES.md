@@ -475,3 +475,34 @@ Prompted by Stripe Press's book pages. Its site was blocked to me in both browse
 **Bug found by the smoke test along the way:** when the opening sequence finished, it moved focus to the title even if you'd already tapped into your notes. On a phone that could cut off a note typed during the opening. Focus now moves to the title only if you haven't gone somewhere inside the book yourself.
 
 **Not verified:** Safari and Firefox, a real phone's feel, and the tilt with a real trackpad.
+
+### The evening room (2026-12-10)
+
+You asked for the warmth of Novely, an iPhone shelf app, and sent a screen recording. Its coziness comes from:
+- a dark, softly lit room with wooden shelves;
+- a few objects living among the books;
+- serif headings;
+- shelves as tabs;
+- one cream action floating at thumb height;
+- the book shown big and centred on its page.
+
+I took those patterns and drew everything myself. I didn't take its artwork, the cat and dog reading pictures, its string lights, its "Friends" tab or its AI shelf photo (that sends photos to Google, which breaks §8's "no data leaves the device").
+
+**A revised decision.** §6 warned against "dark mode + one accent" and cream. Your request overrides that for the room, and it stays clear of the trap in three ways:
+- the wall is a green plaster with a lamp glow, not flat black;
+- the accent is candle light, not neon;
+- the open book, sheets and dialogs stay on daylight paper. You read and write on paper, under the lamp. Violet stays the accent on paper; the room uses candle cream and lamp light.
+
+What changed:
+1. **The wall.** `--room` #1b231e, with a static mottled texture (an SVG noise tile) and a lamp glow from the upper left. Text on it: `--room-ink` (13:1) and `--room-ink-muted` (7.1:1).
+2. **A walnut bookcase.** It has a top board and uprights, and a warm light strip under each board that falls off down the bay. Dark spines still read against the lit back.
+3. **A trailing plant and a candle.** Two small SVGs that stand on the shelf at the start and end of the books. They're decorative only (`aria-hidden`, no focus, no motion), and the flame doesn't flicker (§6: motion only answers you). An empty shelf gets the plant, so it isn't bare.
+4. **Serif display.** Literata, already our notes face, so still two families. It sets "My Library", the italic book count, the tabs and book titles.
+5. **Shelves as tabs.** "All books / Favourites / To re-read" replace the shelf dropdown, underlined in lamp light.
+6. **Candle pills.** On a phone, *Add book* floats at the bottom centre. It's hidden on an empty shelf, which keeps its one action. Toasts move above it.
+7. **The book centre stage on a phone.** A large cover over a centred serif title. Once the book has opened, the cover turns to 18° so its spine and thickness show. It faces flat during the flight in and out, so nothing snaps.
+
+**Considered, not done:**
+- *A "When did you finish?" step:* Finished already defaults to today, so the step would only add a tap.
+- *Ambient sounds* (rain, fire): these need audio files and a setting. Worth doing later if you want them.
+- *Barcode scanning:* fast where it works, but Safari on the iPhone has no built-in barcode reader. It would need a library, so I'd ask first.

@@ -262,6 +262,7 @@ export function OpenBook({ bookId, phase, animateFromShelf, onOpened, onClosed, 
                 coverUrl={cover.url}
                 titleId={titleId}
                 headingRef={headingRef}
+                settled={phase === 'open'}
                 onDelete={() => {
                   deleteAfterClose.request(book.id);
                   requestClose();

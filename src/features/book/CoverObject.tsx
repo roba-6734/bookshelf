@@ -1,5 +1,5 @@
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/react';
-import { useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Book } from '../../data/types';
 import { layoutSpine } from '../shelf/spineLayout';
 import styles from './CoverObject.module.css';
@@ -7,7 +7,12 @@ import styles from './CoverObject.module.css';
 interface Props {
   book: Book;
   coverUrl: string | undefined;
+  /** False while the book flies in or out: it faces you flat, as the flight does. */
+  turned: boolean;
 }
+
+/** At rest the book stands a little turned, so its spine and thickness show. */
+const TURNED_RY = 18;
 
 /** Heavy enough to feel like a hardback, with one small overshoot when it comes to rest. */
 const SPRING = { stiffness: 170, damping: 19, mass: 1 };
@@ -19,7 +24,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v
  * the page edges and the back board. Let go and it springs back to rest.
  * With reduced motion it doesn't lean, and it returns without the spring.
  */
-export function CoverObject({ book, coverUrl }: Props) {
+export function CoverObject({ book, coverUrl, turned }: Props) {
   const stageRef = useRef<HTMLDivElement>(null);
   const hintId = useId();
   const reduce = useReducedMotion();
@@ -39,7 +44,8 @@ export function CoverObject({ book, coverUrl }: Props) {
   }, []);
 
   const rxTarget = useMotionValue(0);
-  const ryTarget = useMotionValue(0);
+  const REST_RY = turned ? TURNED_RY : 0;
+  const ryTarget = useMotionValue(REST_RY);
   const rxSpring = useSpring(rxTarget, SPRING);
   const rySpring = useSpring(ryTarget, SPRING);
   const rx = reduce ? rxTarget : rxSpring;
@@ -48,18 +54,24 @@ export function CoverObject({ book, coverUrl }: Props) {
   const drag = useRef<{ id: number; x: number; y: number; rx: number; ry: number } | null>(null);
   const normalise = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // Once the book has opened it turns to rest; before it closes it faces you again.
+  useEffect(() => {
+    if (!drag.current) settle();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [turned]);
+
   /** Back to rest, the short way round; then quietly forget the whole turns. */
   function settle() {
-    const rest = Math.round(ryTarget.get() / 360) * 360;
+    const rest = Math.round((ryTarget.get() - REST_RY) / 360) * 360 + REST_RY;
     ryTarget.set(rest);
     rxTarget.set(0);
     clearTimeout(normalise.current);
-    if (rest !== 0)
+    if (rest !== REST_RY)
       normalise.current = setTimeout(
         () => {
           if (drag.current) return;
-          ryTarget.jump(0);
-          rySpring.jump(0);
+          ryTarget.jump(REST_RY);
+          rySpring.jump(REST_RY);
         },
         reduce ? 0 : 1200,
       );
@@ -69,7 +81,7 @@ export function CoverObject({ book, coverUrl }: Props) {
     const r = stageRef.current!.getBoundingClientRect();
     const px = clamp((e.clientX - r.left) / r.width, 0, 1) - 0.5;
     const py = clamp((e.clientY - r.top) / r.height, 0, 1);
-    ryTarget.set(px * 24);
+    ryTarget.set(REST_RY + px * 24);
     rxTarget.set(-(1 - py) * 12);
   }
 

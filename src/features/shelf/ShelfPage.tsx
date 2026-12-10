@@ -11,7 +11,7 @@ import { matchesQuery } from '../../lib/search';
 import { sortBooks } from '../../lib/sort';
 import { EmptyShelf, Shelf } from './Shelf';
 import { LibraryFooter } from './LibraryFooter';
-import { ShelfFilter, ShelfToolbar, SortControl } from './ShelfToolbar';
+import { ShelfTabs, ShelfToolbar, SortControl } from './ShelfToolbar';
 import { useShelfParams } from './useShelfParams';
 import styles from './ShelfPage.module.css';
 
@@ -81,13 +81,27 @@ export function ShelfPage() {
   return (
     <div className={styles.page} inert={offShelf !== null || adding}>
       <header className={styles.header}>
-        <ShelfToolbar query={query} onQuery={setQuery} onAdd={addBook} showSearch={hasBooks} />
+        <ShelfToolbar
+          query={query}
+          onQuery={setQuery}
+          onAdd={addBook}
+          showSearch={hasBooks}
+          bookCount={books?.length}
+        />
       </header>
       <main>
         {books === undefined ? null : !hasBooks ? (
           <EmptyShelf onAdd={addBook} />
         ) : (
           <>
+            <div className={styles.tabsRow}>
+              {userShelves.length > 0 ? (
+                <ShelfTabs shelves={userShelves} value={shelf?.id ?? ''} onChange={setShelf} />
+              ) : (
+                <span />
+              )}
+              <SortControl sort={sort} onSort={setSort} />
+            </div>
             <div className={styles.statusRow}>
               <p className={styles.status} aria-live="polite">
                 {!matches ? (
@@ -98,9 +112,7 @@ export function ShelfPage() {
                         Remove this shelf
                       </button>
                     </>
-                  ) : (
-                    plural(books.length)
-                  )
+                  ) : null
                 ) : matches.size === 0 ? (
                   <>
                     No books match “{query.trim()}”.{' '}
@@ -112,12 +124,6 @@ export function ShelfPage() {
                   `${matches.size} of ${plural(sorted.length)} match`
                 )}
               </p>
-              <div className={styles.controls}>
-                {userShelves.length > 0 && (
-                  <ShelfFilter shelves={userShelves} value={shelf?.id ?? ''} onChange={setShelf} />
-                )}
-                <SortControl sort={sort} onSort={setSort} />
-              </div>
             </div>
             {shelf && sorted.length === 0 && (
               <p className={styles.emptyShelf}>

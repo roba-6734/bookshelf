@@ -23,11 +23,11 @@
 }
 
 .title {
+  font-family: var(--font-text);
   font-size: var(--step-36);
-  font-weight: 750;
-  font-stretch: 112%;
-  line-height: 1.02;
-  letter-spacing: -0.015em;
+  font-weight: 480;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   outline: none;
 }
@@ -52,14 +52,25 @@
   font-size: var(--step-14);
 }
 
+/* On a phone the book stands centre stage, its title beneath it. */
 @media (max-width: 899px) {
   .head {
-    grid-template-columns: 112px 1fr;
-    gap: var(--space-4);
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: var(--space-5);
+    padding-top: var(--space-3);
+    text-align: center;
   }
-  /* the edit form needs the full width on a phone */
+  .head > [role='img'] {
+    width: min(56%, 210px);
+  }
+  .titleBlock {
+    justify-items: center;
+  }
+  /* the edit form needs the full width, and reads left to right */
   .head > form {
-    grid-column: 1 / -1;
+    justify-self: stretch;
+    text-align: start;
   }
   .title {
     font-size: var(--step-24);

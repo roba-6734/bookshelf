@@ -2,6 +2,24 @@
   max-width: 1440px;
   margin: 0 auto;
   padding: var(--space-5) var(--space-6) var(--space-7);
+  color: var(--room-ink);
+  /* focus shows in lamp light against the dark wall */
+  --color-focus: var(--lamp);
+  --focus-ring: 0 0 0 2px var(--room), 0 0 0 4px var(--lamp);
+}
+
+.tabsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-3);
+  border-bottom: 1px solid color-mix(in srgb, var(--room-ink) 10%, transparent);
+}
+
+.tabsRow > :last-child {
+  flex: none;
+  padding-bottom: 6px;
 }
 
 .header {
@@ -25,12 +43,16 @@
 
 .emptyShelf {
   margin-bottom: var(--space-3);
-  color: var(--graphite);
+  color: var(--room-ink);
 }
 
 .status {
-  color: var(--pencil);
+  color: var(--room-ink-muted);
   font-size: var(--step-14);
+}
+
+.status:empty {
+  display: none;
 }
 
 /* Inline, but with a full-size hit area */
@@ -43,7 +65,7 @@
   padding: 0 var(--space-1);
   border: 0;
   background: none;
-  color: var(--stamp-violet);
+  color: var(--lamp);
   font-weight: 560;
   text-decoration: underline;
   text-underline-offset: 0.2em;
@@ -52,7 +74,20 @@
 
 @media (max-width: 600px) {
   .page {
-    padding: var(--space-4) var(--space-3) var(--space-6);
+    /* clear of the floating add button */
+    padding: var(--space-4) var(--space-3) calc(var(--space-8) + var(--space-6));
+  }
+  /* tabs take the full width with their rule; sort sits below them */
+  .tabsRow {
+    flex-wrap: wrap;
+    border-bottom: 0;
+  }
+  .tabsRow > :first-child {
+    flex: 1 0 100%;
+    border-bottom: 1px solid color-mix(in srgb, var(--room-ink) 10%, transparent);
+  }
+  .tabsRow > :last-child {
+    padding-bottom: 0;
   }
   .header {
     margin-bottom: var(--space-4);

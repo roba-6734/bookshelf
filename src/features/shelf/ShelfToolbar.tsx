@@ -15,9 +15,11 @@ interface ToolbarProps {
   onAdd: () => void;
   /** Search is hidden until there are books to search. */
   showSearch: boolean;
+  /** Undefined while the library loads. */
+  bookCount: number | undefined;
 }
 
-export function ShelfToolbar({ query, onQuery, onAdd, showSearch }: ToolbarProps) {
+export function ShelfToolbar({ query, onQuery, onAdd, showSearch, bookCount }: ToolbarProps) {
   const search = useRef<HTMLInputElement>(null);
 
   // "/" jumps to search, as in most reading and browsing tools.
@@ -33,8 +35,13 @@ export function ShelfToolbar({ query, onQuery, onAdd, showSearch }: ToolbarProps
   }, []);
 
   return (
-    <div className={styles.bar}>
-      <h1 className={styles.wordmark}>My Library</h1>
+    <div className={styles.bar} data-empty={bookCount === 0 || undefined}>
+      <div className={styles.mark}>
+        <h1 className={styles.wordmark}>My Library</h1>
+        {bookCount !== undefined && bookCount > 0 && (
+          <p className={styles.count}>{bookCount === 1 ? '1 book' : `${bookCount} books`}</p>
+        )}
+      </div>
       {showSearch && (
         <div className={styles.controls} role="search">
           <label className={styles.search}>
@@ -83,7 +90,8 @@ export function SortControl({ sort, onSort }: { sort: SortKey; onSort: (s: SortK
   );
 }
 
-export function ShelfFilter({
+/** The shelves as tabs, like the labels along a real bookcase. */
+export function ShelfTabs({
   shelves,
   value,
   onChange,
@@ -92,17 +100,20 @@ export function ShelfFilter({
   value: string;
   onChange: (id: string) => void;
 }) {
+  const tabs = [{ id: '', name: 'All books' }, ...shelves];
   return (
-    <label className={styles.sort}>
-      <span>Shelf</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="">All books</option>
-        {shelves.map((s) => (
-          <option key={s.id} value={s.id}>
-            {s.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <nav className={styles.tabs} aria-label="Shelves">
+      {tabs.map((t) => (
+        <button
+          key={t.id}
+          type="button"
+          className={styles.tab}
+          aria-pressed={t.id === value}
+          onClick={() => onChange(t.id)}
+        >
+          {t.name}
+        </button>
+      ))}
+    </nav>
   );
 }

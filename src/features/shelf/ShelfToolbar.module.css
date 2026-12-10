@@ -1,3 +1,4 @@
+/* The header in the evening room: a serif name, the count in italic, quiet controls. */
 .bar {
   display: grid;
   grid-template-columns: auto 1fr auto;
@@ -6,13 +7,27 @@
   gap: var(--space-4) var(--space-5);
 }
 
-.wordmark {
+.mark {
   grid-area: mark;
-  font-size: var(--step-21);
-  font-weight: 740;
-  font-stretch: 112%;
-  letter-spacing: -0.012em;
+  display: grid;
+  gap: 2px;
+}
+
+.wordmark {
+  font-family: var(--font-text);
+  font-size: var(--step-36);
+  font-weight: 420;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: var(--room-ink);
   white-space: nowrap;
+}
+
+.count {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--step-14);
+  color: var(--room-ink-muted);
 }
 
 .controls {
@@ -28,37 +43,38 @@
 
 .searchIcon {
   position: absolute;
-  left: 10px;
+  left: 14px;
   top: 50%;
   width: 16px;
   height: 16px;
   translate: 0 -50%;
-  color: var(--pencil);
+  color: var(--room-ink-muted);
   pointer-events: none;
 }
 
 .search input,
 .sort select {
   height: var(--control-h);
-  border: 1px solid var(--color-field-border);
-  border-radius: var(--radius-control);
-  background-color: var(--wove);
+  border: 1px solid color-mix(in srgb, var(--room-ink) 12%, transparent);
+  border-radius: 999px;
+  background-color: var(--room-raised);
+  color: var(--room-ink);
   font-size: var(--step-16);
 }
 
 .search input {
   width: 100%;
-  padding: 0 var(--space-3) 0 34px;
+  padding: 0 var(--space-4) 0 38px;
 }
 
 .search input::placeholder {
-  color: var(--pencil);
+  color: var(--room-ink-muted);
   opacity: 1;
 }
 
 .search input:focus-visible,
 .sort select:focus-visible {
-  border-color: var(--stamp-violet);
+  border-color: var(--lamp);
 }
 
 .sort {
@@ -66,48 +82,133 @@
   align-items: center;
   gap: var(--space-2);
   font-size: var(--step-14);
-  color: var(--pencil);
+  color: var(--room-ink-muted);
   white-space: nowrap;
 }
 
 .sort select {
-  padding: 0 28px 0 var(--space-3);
+  padding: 0 32px 0 var(--space-4);
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23272926' stroke-width='1.4'/%3E%3C/svg%3E")
-      no-repeat right 10px center / 10px 6px,
-    var(--wove);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ede7da' stroke-width='1.4'/%3E%3C/svg%3E")
+      no-repeat right 14px center / 10px 6px,
+    var(--room-raised);
   appearance: none;
-  color: var(--graphite);
   cursor: pointer;
 }
 
+.sort option {
+  background: var(--room-raised);
+  color: var(--room-ink);
+}
+
+/* The one bright thing in the room that isn't a book: a candle-coloured pill. */
 .add {
   grid-area: add;
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   height: var(--control-h);
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-5) 0 var(--space-4);
   border: 0;
-  border-radius: var(--radius-control);
-  background: var(--stamp-violet);
-  color: var(--wove);
-  font-weight: 560;
+  border-radius: 999px;
+  background: var(--candle);
+  color: var(--room);
+  font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.6);
+}
+
+.add::before {
+  content: '+';
+  font-size: 1.25em;
+  font-weight: 450;
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .add:hover {
+    background: #fff4dc;
+  }
+}
+
+/* Shelves as tabs, underlined in lamp light when chosen. */
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* room for the focus ring inside the scroller */
+  padding: 4px;
+  margin: -4px;
+}
+
+.tab {
+  appearance: none;
+  flex: none;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--room-ink-muted);
+  font-family: var(--font-text);
+  font-size: var(--step-16);
   cursor: pointer;
 }
 
-.add:hover {
-  background: var(--stamp-violet-press);
+.tab[aria-pressed='true'] {
+  color: var(--room-ink);
+  border-bottom-color: var(--lamp);
+}
+
+@media (hover: hover) {
+  .tab:hover {
+    color: var(--room-ink);
+  }
 }
 
 @media (max-width: 600px) {
   .bar {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     grid-template-areas:
-      'mark add'
-      'controls controls';
+      'mark'
+      'controls';
+  }
+  .wordmark {
+    font-size: 2rem;
   }
   .controls {
     justify-self: stretch;
     width: 100%;
   }
+  /* On a phone the add button floats at thumb height, centred over the shelf. */
+  .add {
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: max(var(--space-5), env(safe-area-inset-bottom));
+    translate: -50% 0;
+    height: 48px;
+    padding: 0 var(--space-5) 0 var(--space-4);
+    box-shadow:
+      0 10px 28px -8px rgb(0 0 0 / 0.75),
+      0 0 0 1px rgb(0 0 0 / 0.2);
+  }
+  /* an empty shelf has its own single action */
+  .bar[data-empty] .add {
+    display: none;
+  }
+}
+
+/* The browser's clear button, redrawn in the room's ink */
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2 2 12' stroke='%23ede7da' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  cursor: pointer;
 }

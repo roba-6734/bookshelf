@@ -18,7 +18,10 @@
   border-radius: var(--radius-control);
   background: var(--graphite);
   color: var(--wove);
-  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.45);
+  /* a faint edge so it reads against the dark wall as well as on paper */
+  box-shadow:
+    0 0 0 1px rgb(237 231 218 / 0.16),
+    0 10px 28px -8px rgb(0 0 0 / 0.6);
   pointer-events: auto;
 }
 
@@ -63,5 +66,12 @@
   .action:hover,
   .later:hover {
     background: rgb(255 255 255 / 0.08);
+  }
+}
+
+/* On a phone, above the floating add button */
+@media (max-width: 600px) {
+  .region {
+    bottom: calc(max(var(--space-5), env(safe-area-inset-bottom)) + 48px + var(--space-3));
   }
 }

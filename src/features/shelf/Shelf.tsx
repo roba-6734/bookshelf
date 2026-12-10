@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Book } from '../../data/types';
 import { layoutSpine, useFontsReady, useSpineScale } from './spineLayout';
+import { Candle, Plant } from './Decor';
 import { Spine } from './Spine';
 import { useShelfKeyboard } from './useShelfKeyboard';
 import { useSpineTilt } from './useSpineTilt';
@@ -37,6 +38,9 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
   return (
     <div className={styles.stack}>
       <ul className={styles.rows} aria-label="Bookshelf" aria-describedby="shelf-keys" onKeyDown={onKeyDown} {...tilt}>
+        <li className={`${styles.decor} ${styles.plant}`} aria-hidden="true">
+          <Plant />
+        </li>
         {books.map((b) => (
           <Spine
             key={b.id}
@@ -52,6 +56,9 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
             onFocus={setActiveId}
           />
         ))}
+        <li className={`${styles.decor} ${styles.candle}`} aria-hidden="true">
+          <Candle />
+        </li>
       </ul>
       <p id="shelf-keys" className="visually-hidden">
         Use the arrow keys to move between books, and Enter to open one.
@@ -64,11 +71,17 @@ export function EmptyShelf({ onAdd }: { onAdd: () => void }) {
   return (
     <div className={styles.stack}>
       <div className={`${styles.rows} ${styles.emptyRow}`}>
+        <div className={`${styles.decor} ${styles.plant}`} aria-hidden="true">
+          <Plant />
+        </div>
         <div className={styles.emptyCopy}>
           <p className={styles.emptyText}>Your shelf is empty.</p>
           <button type="button" className={styles.primary} onClick={onAdd} data-add-book>
             Add your first book
           </button>
+        </div>
+        <div className={`${styles.decor} ${styles.candle}`} aria-hidden="true">
+          <Candle />
         </div>
       </div>
     </div>

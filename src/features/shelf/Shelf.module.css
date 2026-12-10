@@ -1,19 +1,24 @@
 /*
- * The steel stack. Every slot has the same outer height (--row-h), so wrapped
- * rows line up and one repeating gradient paints a bay and a ledge per row.
+ * The walnut bookcase. Every slot has the same outer height (--row-h), so
+ * wrapped rows line up and one repeating gradient paints a bay and a board
+ * per row. A warm light strip under each board lights the books below it.
  */
 .stack {
   --row-h: calc(240px * var(--spine-scale) + var(--bay-padding-top));
   --row-pitch: calc(var(--row-h) + var(--ledge-height));
+  --upright: var(--space-4);
   position: relative;
-  padding: 0 var(--upright);
-  background: var(--stack-enamel);
-  border-radius: 2px;
+  /* the top board */
+  padding: var(--ledge-height) var(--upright) 0;
+  border-radius: 3px;
+  background:
+    linear-gradient(to bottom, var(--walnut-light), var(--walnut) 3px, var(--walnut) calc(var(--ledge-height) - 3px), var(--walnut-dark) var(--ledge-height), transparent var(--ledge-height)),
+    /* the uprights: a little grain and a rounded edge */
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.06) 0 1px, transparent 1px 5px, rgb(255 255 255 / 0.03) 5px 6px, transparent 6px 11px),
+    linear-gradient(90deg, var(--walnut-dark), var(--walnut) 4px, var(--walnut) calc(100% - 4px), var(--walnut-dark));
   box-shadow:
-    inset 1px 0 0 var(--stack-enamel-light),
-    inset -1px 0 0 var(--stack-enamel-dark),
-    0 1px 0 rgb(0 0 0 / 0.08);
-  --upright: var(--space-5);
+    0 24px 40px -18px rgb(0 0 0 / 0.7),
+    0 0 0 1px rgb(0 0 0 / 0.25);
 }
 
 .rows {
@@ -24,80 +29,127 @@
   margin: 0;
   padding: 0 var(--space-3) var(--ledge-height);
   isolation: isolate;
-  background:
-    /* the reading lamp: a faint static glow from the top left */
-    radial-gradient(ellipse 55% 40% at 15% 0%, color-mix(in srgb, var(--lamp) 16%, transparent), transparent 70%),
-    /* shadow of the shelf above, inside each bay */
-    repeating-linear-gradient(
-      to bottom,
-      #2b322d 0,
-      var(--bay-shadow) calc(var(--row-h) * 0.45),
-      var(--bay-shadow) var(--row-h),
-      var(--stack-enamel-light) var(--row-h),
-      var(--stack-enamel) calc(var(--row-h) + 2px),
-      var(--stack-enamel) calc(var(--row-pitch) - 3px),
-      var(--stack-enamel-dark) var(--row-pitch)
-    );
-  /* inner edges of the uprights */
+  background: repeating-linear-gradient(
+    to bottom,
+    /* light strip under the board above, falling off down the bay */
+    color-mix(in srgb, var(--lamp) 34%, var(--bay)) 0,
+    color-mix(in srgb, var(--lamp) 14%, var(--bay)) calc(var(--row-h) * 0.22),
+    var(--bay) calc(var(--row-h) * 0.62),
+    color-mix(in srgb, black 22%, var(--bay)) var(--row-h),
+    /* the board: lit top edge, front face, shadowed underside */
+    var(--walnut-light) var(--row-h),
+    var(--walnut) calc(var(--row-h) + 3px),
+    var(--walnut) calc(var(--row-pitch) - 3px),
+    var(--walnut-dark) var(--row-pitch)
+  );
+  /* the uprights shade the back of each bay */
   box-shadow:
-    inset 6px 0 8px -6px rgb(0 0 0 / 0.6),
-    inset -6px 0 8px -6px rgb(0 0 0 / 0.5);
+    inset 10px 0 12px -10px rgb(0 0 0 / 0.75),
+    inset -10px 0 12px -10px rgb(0 0 0 / 0.75);
+}
+
+/* The plant and the candle: they stand on a board like the books do. */
+.decor {
+  flex: none;
+  list-style: none;
+  display: flex;
+  align-items: flex-end;
+  height: var(--row-h);
+  pointer-events: none;
+}
+
+.decor svg {
+  display: block;
+  width: auto;
+  height: calc(var(--h) * var(--spine-scale));
+}
+
+.plant {
+  --h: 132px;
+  margin-right: var(--space-2);
+  /* the pot stands on the board; the trailing leaves hang over its edge
+     (18 of the drawing's 132 units, see Plant in Decor.tsx) */
+  margin-bottom: calc(var(--h) * var(--spine-scale) * -18 / 132);
+  position: relative;
+  z-index: 1;
+}
+
+.candle {
+  --h: 84px;
+  margin-left: var(--space-3);
 }
 
 /* The empty bay: one line and one action, standing on the ledge. */
 .emptyRow {
   display: flex;
   align-items: flex-end;
+  gap: var(--space-5);
   min-height: var(--row-pitch);
-  padding-bottom: calc(var(--ledge-height) + var(--space-5));
   padding-inline: var(--space-5);
 }
 
+.emptyRow .decor {
+  height: auto;
+}
+
+.emptyRow .candle {
+  margin-left: auto;
+}
+
 .emptyCopy {
+  padding-bottom: var(--space-5);
+}
+
+.emptyCopy {
+  align-self: center;
   display: grid;
   gap: var(--space-3);
   justify-items: start;
 }
 
 .emptyText {
-  color: var(--wove);
-  font-size: var(--step-18);
+  color: var(--room-ink);
+  font-family: var(--font-text);
+  font-size: var(--step-21);
 }
 
 .primary {
   appearance: none;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: 999px;
   padding: 0 var(--space-5);
-  min-height: 44px;
-  background: var(--stamp-violet);
-  color: var(--wove);
-  font-weight: 560;
+  min-height: 48px;
+  background: var(--candle);
+  color: var(--room);
+  font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.7);
 }
 
-.primary:hover {
-  background: var(--stamp-violet-press);
-}
-
-/* On the dark bay the violet needs an edge to read as a button. */
-.emptyRow .primary {
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wove) 45%, transparent);
-}
-
-.emptyRow .primary:focus-visible {
-  outline: 2px solid var(--wove);
-  outline-offset: 3px;
+@media (hover: hover) {
+  .primary:hover {
+    background: #fff4dc;
+  }
 }
 
 @media (max-width: 640px) {
   .stack {
     --upright: var(--space-2);
   }
+  .plant {
+    margin-right: 0;
+  }
+  .candle {
+    margin-left: var(--space-2);
+  }
   .rows {
     padding-inline: var(--space-2);
   }
   .emptyRow {
-    padding-inline: var(--space-4);
+    gap: var(--space-3);
+    padding-inline: var(--space-2);
+  }
+  .emptyRow .candle {
+    display: none;
   }
 }
