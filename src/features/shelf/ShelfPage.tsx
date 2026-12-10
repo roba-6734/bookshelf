@@ -12,6 +12,7 @@ import { sortBooks } from '../../lib/sort';
 import { EmptyShelf, Shelf } from './Shelf';
 import { LibraryFooter } from './LibraryFooter';
 import { ShelfTabs, ShelfToolbar, SortControl } from './ShelfToolbar';
+import { useBackupReminder } from './useBackupReminder';
 import { useShelfParams } from './useShelfParams';
 import styles from './ShelfPage.module.css';
 
@@ -77,6 +78,7 @@ export function ShelfPage() {
   const adding = !!useMatch('/add');
   const addBook = () => navigate({ pathname: '/add', search }, { state: { fromShelf: true } });
   const hasBooks = !!books && books.length > 0;
+  useBackupReminder(books, offShelf === null && !adding && !arrival);
 
   return (
     <div className={styles.page} inert={offShelf !== null || adding}>

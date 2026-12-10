@@ -1,12 +1,25 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { library } from '../../data/library';
-import { ArchiveError, buildArchive, readArchive, type ReadResult } from '../../lib/backup/archive';
+import { ArchiveError, readArchive, type ReadResult } from '../../lib/backup/archive';
+import { backupDates } from '../../lib/backup/reminder';
 import { formatDay } from '../../lib/dates';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/toast';
+import { EXPORTED_EVENT, exportLibrary } from './exportLibrary';
 import styles from './LibraryFooter.module.css';
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/** The date of the last export, kept up to date when one happens. */
+function useLastExport() {
+  const [at, setAt] = useState(backupDates.lastExport);
+  useEffect(() => {
+    const update = () => setAt(backupDates.lastExport());
+    window.addEventListener(EXPORTED_EVENT, update);
+    return () => window.removeEventListener(EXPORTED_EVENT, update);
+  }, []);
+  return at;
+}
 
 /** Export and import: the library is yours, as one .zip. */
 export function LibraryFooter({ bookCount }: { bookCount: number }) {
@@ -14,23 +27,11 @@ export function LibraryFooter({ bookCount }: { bookCount: number }) {
   const [pending, setPending] = useState<ReadResult | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const exportLibrary = async () => {
+  const lastExport = useLastExport();
+  const runExport = async () => {
     setBusy(true);
-    try {
-      const snap = await library.exportAll();
-      const zip = await buildArchive(snap);
-      const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: 'application/zip' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `my-library-${new Date().toLocaleDateString('en-CA')}.zip`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      toast.show(`Exported ${plural(snap.books.length, 'book')}.`);
-    } catch {
-      toast.show('Couldn’t export the library. Try again.');
-    } finally {
-      setBusy(false);
-    }
+    await exportLibrary();
+    setBusy(false);
   };
 
   const pick = async (file: File | undefined) => {
@@ -61,10 +62,17 @@ export function LibraryFooter({ bookCount }: { bookCount: number }) {
 
   return (
     <footer className={styles.footer}>
-      <p className={styles.note}>Your library lives in this browser. Export it to keep a copy.</p>
+      <p className={styles.note}>
+        Your library lives only in this browser.{' '}
+        {bookCount === 0
+          ? 'Import a copy to bring it back.'
+          : lastExport
+            ? `Last copy exported ${formatDay(new Date(lastExport).toLocaleDateString('en-CA'))}.`
+            : 'Export a copy to keep it safe.'}
+      </p>
       <div className={styles.actions}>
         {bookCount > 0 && (
-          <button type="button" className={styles.button} onClick={exportLibrary} disabled={busy}>
+          <button type="button" className={styles.button} onClick={() => void runExport()} disabled={busy}>
             Export library
           </button>
         )}

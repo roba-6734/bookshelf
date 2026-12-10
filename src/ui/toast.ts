@@ -21,6 +21,10 @@ export const toast = {
     if (Number.isFinite(duration)) timer = setTimeout(() => toast.dismiss(), duration);
     emit();
   },
+  /** True while a message is on screen (so a reminder never pushes one aside). */
+  isShowing() {
+    return current !== null;
+  },
   dismiss() {
     clearTimeout(timer);
     current = null;
