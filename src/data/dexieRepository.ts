@@ -67,6 +67,15 @@ export class DexieLibraryRepository implements LibraryRepository {
     await this.db.books.update(id, { ...changes, updatedAt: now() });
   }
 
+  async arrangeBooks(ids: readonly string[]) {
+    const { db } = this;
+    await db.transaction('rw', db.books, async () => {
+      const books = await db.books.bulkGet([...ids]);
+      const changed = books.flatMap((b, i) => (b && b.shelfOrder !== i ? [{ ...b, shelfOrder: i }] : []));
+      await db.books.bulkPut(changed);
+    });
+  }
+
   async deleteBook(id: string): Promise<BookBundle | undefined> {
     const { db } = this;
     return db.transaction('rw', [db.books, db.notes, db.quotes, db.covers], async () => {

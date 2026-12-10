@@ -1,8 +1,8 @@
 import type { Book } from '../data/types';
 import { hueOf } from './spine/color';
 
-export type SortKey = 'date' | 'author' | 'title' | 'color';
-export const SORT_KEYS: readonly SortKey[] = ['date', 'author', 'title', 'color'];
+export type SortKey = 'date' | 'author' | 'title' | 'color' | 'mine';
+export const SORT_KEYS: readonly SortKey[] = ['date', 'author', 'title', 'color', 'mine'];
 
 const collator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
 
@@ -24,6 +24,15 @@ export function sortBooks(books: readonly Book[], key: SortKey): Book[] {
   switch (key) {
     case 'date':
       return list.sort((a, b) => readDate(b).localeCompare(readDate(a)));
+    case 'mine':
+      // Your arrangement; books not placed yet stand first, newest first.
+      return list.sort((a, b) => {
+        if (a.shelfOrder === undefined || b.shelfOrder === undefined) {
+          if (a.shelfOrder !== b.shelfOrder) return a.shelfOrder === undefined ? -1 : 1;
+          return readDate(b).localeCompare(readDate(a));
+        }
+        return a.shelfOrder - b.shelfOrder;
+      });
     case 'author':
       return list.sort(
         (a, b) =>

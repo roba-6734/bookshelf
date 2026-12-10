@@ -74,6 +74,11 @@
   font-size: var(--step-14);
 }
 
+.hint {
+  font-style: italic;
+  font-family: var(--font-text);
+}
+
 .status:empty {
   display: none;
 }

@@ -21,6 +21,15 @@ describe('DexieLibraryRepository', () => {
     repo = new DexieLibraryRepository(new LibraryDB(`test-${crypto.randomUUID()}`));
   });
 
+  it('arranges books in your order without counting it as an edit', async () => {
+    for (const id of ['a', 'b', 'c']) await repo.putBook(book(id));
+    await repo.arrangeBooks(['c', 'a', 'b']);
+    const books = await repo.listBooks();
+    const by = Object.fromEntries(books.map((b) => [b.id, b]));
+    expect([by.c!.shelfOrder, by.a!.shelfOrder, by.b!.shelfOrder]).toEqual([0, 1, 2]);
+    expect(books.every((b) => b.updatedAt === '2026-01-01T00:00:00.000Z')).toBe(true);
+  });
+
   it('deletes a book with everything it owns, and restores it exactly', async () => {
     await repo.putCover({ id: 'cover-1', blob: new Blob(['x']), width: 10, height: 15 });
     await repo.putBook(book('1'));

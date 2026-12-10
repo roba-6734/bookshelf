@@ -13,6 +13,8 @@ export interface LibraryRepository {
   /** Removes the book and everything it owns; returns it so it can be restored. */
   deleteBook(id: string): Promise<BookBundle | undefined>;
   restoreBook(bundle: BookBundle): Promise<void>;
+  /** Your own order: each listed book's shelfOrder becomes its index. Not an edit, so updatedAt stays. */
+  arrangeBooks(ids: readonly string[]): Promise<void>;
 
   getNote(bookId: string): Promise<Note | undefined>;
   saveNote(bookId: string, markdown: string): Promise<void>;

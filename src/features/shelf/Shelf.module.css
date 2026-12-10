@@ -153,3 +153,47 @@
     display: none;
   }
 }
+
+/*
+ * Arranging by hand: the book comes off the shelf into your hand, its place
+ * left faint, and a line of lamp light marks where it will go.
+ */
+.rows[data-arranging] button[data-spine] {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.rows[data-arranging] {
+  cursor: grab;
+}
+
+.rows[data-dragging],
+.rows[data-dragging] button[data-spine] {
+  cursor: grabbing;
+}
+
+.rows [data-dragging] [data-part='book'] {
+  opacity: 0.28;
+}
+
+.ghost {
+  position: fixed;
+  z-index: 40;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+  filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.45));
+}
+
+.dropMarker {
+  position: fixed;
+  z-index: 41; /* over the book in hand, which is held right where it points */
+  top: 0;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--lamp);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--lamp) 70%, transparent);
+  pointer-events: none;
+}

@@ -1,12 +1,14 @@
 import { useCallback, useRef, useState, type KeyboardEvent } from 'react';
+import type { Step } from '../../lib/arrange';
 
 /**
  * Roving focus over the shelf: Tab enters once, arrows move.
  * Left/Right follow shelf order; Up/Down jump to the nearest book on the row
  * above/below (by position on screen, since rows wrap with the window);
- * Home/End go to the first/last book.
+ * Home/End go to the first/last book. When arranging, Alt with Left/Right
+ * moves the focused book itself.
  */
-export function useShelfKeyboard(navigableIds: readonly string[]) {
+export function useShelfKeyboard(navigableIds: readonly string[], onMove?: (id: string, dir: Step) => void) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement>());
 
@@ -56,6 +58,11 @@ export function useShelfKeyboard(navigableIds: readonly string[]) {
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (current && onMove && e.altKey && !e.metaKey && !e.ctrlKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault();
+      onMove(current, e.key === 'ArrowRight' ? 1 : -1);
+      return;
+    }
     if (!current || e.altKey || e.metaKey || e.ctrlKey) return;
     const i = navigableIds.indexOf(current);
     let target: string | undefined;

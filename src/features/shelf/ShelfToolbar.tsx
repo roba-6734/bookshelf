@@ -7,6 +7,7 @@ const SORT_LABELS: Record<SortKey, string> = {
   author: 'Author',
   title: 'Title',
   color: 'Spine colour',
+  mine: 'Your order',
 };
 
 interface ToolbarProps {

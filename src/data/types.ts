@@ -25,6 +25,8 @@ export interface Book {
   dateFinished?: string;
   rating?: Rating;
   tags: string[];
+  /** Place in your own arrangement (sort: Your order); unplaced books stand first. */
+  shelfOrder?: number;
   createdAt: string;
   updatedAt: string;
 }

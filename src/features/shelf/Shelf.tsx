@@ -1,8 +1,10 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import type { Anchor, Step } from '../../lib/arrange';
 import type { Book } from '../../data/types';
 import { layoutSpine, useFontsReady, useSpineScale } from './spineLayout';
 import { Candle, Plant } from './Decor';
 import { Spine } from './Spine';
+import { useShelfDrag } from './useShelfDrag';
 import { useShelfKeyboard } from './useShelfKeyboard';
 import { useSpineTilt } from './useSpineTilt';
 import styles from './Shelf.module.css';
@@ -17,9 +19,14 @@ interface ShelfProps {
   /** A book just added: it slides into its place. */
   arrivingId: string | null;
   onOpen: (id: string) => void;
+  /** Your own order: books can be dragged, or moved with Alt and the arrow keys. */
+  arrange?: {
+    step: (id: string, visible: readonly string[], dir: Step) => void;
+    drop: (id: string, anchor: Anchor) => void;
+  };
 }
 
-export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpen }: ShelfProps) {
+export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpen, arrange }: ShelfProps) {
   const fontsReady = useFontsReady();
   const scale = useSpineScale();
   const layouts = useMemo(
@@ -32,12 +39,25 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
     () => books.filter((b) => !matches || matches.has(b.id)).map((b) => b.id),
     [books, matches],
   );
-  const { activeId, setActiveId, register, onKeyDown } = useShelfKeyboard(navigable);
+  const { activeId, setActiveId, register, onKeyDown } = useShelfKeyboard(
+    navigable,
+    arrange && ((id, dir) => arrange.step(id, navigable, dir)),
+  );
   const tilt = useSpineTilt();
+  const listRef = useRef<HTMLUListElement>(null);
+  useShelfDrag(listRef, !!arrange, (id, anchor) => arrange?.drop(id, anchor));
 
   return (
     <div className={styles.stack}>
-      <ul className={styles.rows} aria-label="Bookshelf" aria-describedby="shelf-keys" onKeyDown={onKeyDown} {...tilt}>
+      <ul
+        ref={listRef}
+        className={styles.rows}
+        aria-label="Bookshelf"
+        aria-describedby="shelf-keys"
+        data-arranging={arrange ? '' : undefined}
+        onKeyDown={onKeyDown}
+        {...tilt}
+      >
         <li className={`${styles.decor} ${styles.plant}`} aria-hidden="true">
           <Plant />
         </li>
@@ -62,6 +82,7 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
       </ul>
       <p id="shelf-keys" className="visually-hidden">
         Use the arrow keys to move between books, and Enter to open one.
+        {arrange && ' To move the focused book, hold Alt and press Left or Right.'}
       </p>
     </div>
   );

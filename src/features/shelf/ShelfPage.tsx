@@ -9,7 +9,9 @@ import { isStatus, STATUSES, STATUS_LABELS, statusOf } from '../../data/status';
 import type { ReadingStatus } from '../../data/types';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/toast';
+import { useMediaQuery } from '../../ui/useMediaQuery';
 import { matchesQuery } from '../../lib/search';
+import { place, sameOrder, stepAnchor, type Anchor } from '../../lib/arrange';
 import { sortBooks } from '../../lib/sort';
 import { EmptyShelf, Shelf } from './Shelf';
 import { LibraryFooter } from './LibraryFooter';
@@ -93,7 +95,32 @@ export function ShelfPage() {
     () => (query.trim() ? new Set(sorted.filter((b) => matchesQuery(b, query)).map((b) => b.id)) : undefined),
     [sorted, query],
   );
-  const layoutKey = `${sort}|${shelf?.id ?? status ?? ''}|${sorted.length}`;
+  // In your own order a move changes no key above, so the order itself is part of it.
+  const layoutKey = `${sort}|${shelf?.id ?? status ?? ''}|${sorted.length}${
+    sort === 'mine' ? `|${sorted.map((b) => b.id).join()}` : ''
+  }`;
+  const arrange = useMemo(() => {
+    if (sort !== 'mine' || !books) return undefined;
+    const move = (id: string, anchor: Anchor) => {
+      const full = sortBooks(books, 'mine').map((b) => b.id);
+      const next = place(full, id, anchor);
+      if (sameOrder(full, next)) return;
+      const shown = new Set(sorted.map((b) => b.id));
+      const visible = next.filter((x) => shown.has(x));
+      const title = books.find((b) => b.id === id)?.title ?? 'Book';
+      setAnnounce(`Moved ${title} to place ${visible.indexOf(id) + 1} of ${visible.length}.`);
+      void library.arrangeBooks(next);
+    };
+    return {
+      drop: move,
+      step: (id: string, visible: readonly string[], dir: 1 | -1) => {
+        const anchor = stepAnchor(visible, id, dir);
+        if (anchor) move(id, anchor);
+        else setAnnounce(dir === 1 ? 'Already at the end.' : 'Already at the start.');
+      },
+    };
+  }, [sort, books, sorted]);
+  const coarse = useMediaQuery('(pointer: coarse)');
   const { search } = useLocation();
   const offShelf = useOffShelfId();
   // Keep ?sort and ?q in the book's URL, so the shelf behind doesn't re-sort.
@@ -160,6 +187,13 @@ export function ShelfPage() {
                 ) : (
                   `${matches.size} of ${plural(sorted.length)} match`
                 )}
+                {sort === 'mine' && !matches && !shelf && !(status && sorted.length > 0) && (
+                  <span className={styles.hint}>
+                    {coarse
+                      ? 'To move a book, press and hold it, then drag.'
+                      : 'Drag books to arrange them, or hold Alt and press an arrow key.'}
+                  </span>
+                )}
               </p>
             </div>
             {status && sorted.length === 0 && <p className={styles.emptyShelf}>{STATUS_EMPTY[status]}</p>}
@@ -175,6 +209,7 @@ export function ShelfPage() {
               offShelfId={offShelf}
               arrivingId={arrival?.ready ? arrival.id : null}
               onOpen={openBook}
+              arrange={arrange}
             />
           </>
         )}
