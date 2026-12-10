@@ -2,44 +2,70 @@
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: var(--space-5);
+  gap: var(--space-3);
   min-height: 100%;
   padding: var(--space-6) var(--space-4);
-}
-
-.drop {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  width: min(100%, 30rem);
-  padding: var(--space-7) var(--space-5);
-  border: 1.5px dashed var(--color-field-border);
+  border: 1.5px dashed transparent;
   border-radius: var(--radius-control);
-  text-align: center;
   transition: border-color var(--dur-quick), background-color var(--dur-quick);
 }
 
-.drop[data-over] {
+/* a cover photo dragged over the sheet */
+.wrap[data-over] {
   border-color: var(--stamp-violet);
   background: color-mix(in srgb, var(--stamp-violet) 5%, transparent);
 }
 
-.mark {
-  width: 48px;
-  margin-bottom: var(--space-3);
-  color: var(--pencil);
+.search {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 30rem);
 }
 
 .lead {
-  font-size: var(--step-18);
-  font-weight: 560;
-  text-wrap: balance;
+  font-family: var(--font-text);
+  font-size: var(--step-24);
+  font-weight: 480;
+  text-align: center;
+  margin-bottom: var(--space-2);
+}
+
+.searchRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: var(--slip);
+  font-size: max(16px, var(--step-16)); /* 16px keeps iOS from zooming in */
+}
+
+.searchRow input:focus-visible {
+  border-color: var(--stamp-violet);
+}
+
+.searchRow input::placeholder {
+  color: var(--pencil);
+  opacity: 1;
 }
 
 .sub {
-  max-width: 26em;
   color: var(--pencil);
-  text-wrap: balance;
+  font-size: var(--step-14);
+  text-align: center;
+}
+
+.or {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--pencil);
+  font-family: var(--font-text);
+  font-style: italic;
 }
 
 .actions {
@@ -47,7 +73,6 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
-  margin-top: var(--space-4);
 }
 
 .hint {
@@ -60,16 +85,18 @@
 }
 
 .skip {
+  margin-top: var(--space-5);
   color: var(--pencil);
 }
 
 @media (max-width: 640px) {
-  .drop {
-    border: 0;
-    padding: var(--space-4) 0;
+  .wrap {
+    align-content: start;
+    padding-top: var(--space-5);
   }
   .actions {
     display: grid;
-    width: 100%;
+    justify-content: stretch; /* centred, the column would shrink to the buttons */
+    width: min(100%, 30rem);
   }
 }

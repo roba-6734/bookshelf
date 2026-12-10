@@ -24,6 +24,7 @@
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "barcode-detector": "^3.2.5",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "fflate": "^0.8.4",

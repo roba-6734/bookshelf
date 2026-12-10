@@ -10,6 +10,8 @@ export interface Book {
   year?: number;
   pageCount?: number;
   openLibraryKey?: string;
+  /** ISBN-13, when the book was found by its barcode or ISBN */
+  isbn?: string;
   coverBlobId: string;
   /**
    * Cover width / height, copied from the cover so the shelf can size spines

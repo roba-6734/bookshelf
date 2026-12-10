@@ -32,19 +32,19 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // The app shell is precached; the 17 MB OCR engine is not (see runtimeCaching).
+        // The app shell is precached; the OCR engine (17 MB) and barcode reader (1 MB) are not (see runtimeCaching).
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-        globIgnores: ['ocr/**'],
+        globIgnores: ['ocr/**', 'scan/**'],
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // Cached the first time a cover is read, so later adds work offline.
-            urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith(`${base}ocr/`),
+            // Cached the first time a cover is read or a barcode scanned, so later adds work offline.
+            urlPattern: ({ url, sameOrigin }) => sameOrigin && (url.pathname.startsWith(`${base}ocr/`) || url.pathname.startsWith(`${base}scan/`)),
             handler: 'CacheFirst',
             options: {
               cacheName: 'ocr-engine',
-              expiration: { maxEntries: 8 },
+              expiration: { maxEntries: 12 },
               cacheableResponse: { statuses: [200] },
             },
           },

@@ -47,3 +47,29 @@ describe('relevantMatches', () => {
     expect(relevantMatches([m('Dracula')], 'zzz qqq')).toHaveLength(1);
   });
 });
+
+import { afterEach, vi } from 'vitest';
+import { coverCandidates, searchOpenLibrary, SearchError } from '../../src/lib/openLibrary';
+
+describe('searching by ISBN', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('asks for the edition, and marks the matches with the ISBN', async () => {
+    const fetch = vi.fn(async () => new Response(JSON.stringify({ docs: [{ key: '/works/1', title: 'Pride and Prejudice', author_name: ['Jane Austen'], cover_i: 7 }] })));
+    vi.stubGlobal('fetch', fetch);
+    const [m] = await searchOpenLibrary('0-14-143951-3');
+    expect(new URL(String((fetch.mock.calls[0] as unknown[])[0])).searchParams.get('q')).toBe('isbn:9780141439518');
+    expect(m!.isbn).toBe('9780141439518');
+    expect(coverCandidates(m!)).toEqual([
+      'https://covers.openlibrary.org/b/isbn/9780141439518-L.jpg?default=false',
+      'https://covers.openlibrary.org/b/id/7-L.jpg',
+    ]);
+  });
+
+  it('refuses a mistyped ISBN without searching', async () => {
+    const fetch = vi.fn();
+    vi.stubGlobal('fetch', fetch);
+    await expect(searchOpenLibrary('978-0-14-143951-9')).rejects.toBeInstanceOf(SearchError);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});

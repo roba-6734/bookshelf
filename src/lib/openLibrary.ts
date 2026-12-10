@@ -1,3 +1,5 @@
+import { looksLikeIsbn, toIsbn13 } from './isbn';
+
 /**
  * Open Library search: the only network call the app makes with your data
  * (the text of the query). Free, no key. https://openlibrary.org/dev/docs/api/search
@@ -10,6 +12,8 @@ export interface BookMatch {
   year?: number;
   pageCount?: number;
   coverId?: number;
+  /** Set when found by ISBN: the edition in your hands, for its own cover. */
+  isbn?: string;
 }
 
 const FIELDS = 'key,title,author_name,first_publish_year,number_of_pages_median,cover_i,edition_count';
@@ -85,16 +89,28 @@ export function relevantMatches(matches: BookMatch[], query: string): BookMatch[
 
 export class SearchError extends Error {}
 
+/** Covers to try for a match, best first: the edition's own (by ISBN), then the work's. */
+export function coverCandidates(m: BookMatch): string[] {
+  return [
+    ...(m.isbn ? [`https://covers.openlibrary.org/b/isbn/${m.isbn}-L.jpg?default=false`] : []),
+    ...(m.coverId ? [coverUrl(m.coverId, 'L')] : []),
+  ];
+}
+
 export async function searchOpenLibrary(query: string, signal?: AbortSignal): Promise<BookMatch[]> {
+  const isbn = toIsbn13(query);
+  if (!isbn && looksLikeIsbn(query)) throw new SearchError('That ISBN doesn’t check out. Check the digits.');
   const timeout = AbortSignal.timeout(10_000);
   const merged = signal ? AbortSignal.any([signal, timeout]) : timeout;
   let res: Response;
   try {
-    res = await fetch(searchUrl(query), { signal: merged });
+    res = await fetch(searchUrl(isbn ? `isbn:${isbn}` : query), { signal: merged });
   } catch (e) {
     if (signal?.aborted) throw e;
     throw new SearchError(navigator.onLine ? 'Open Library didn’t answer.' : 'You’re offline.');
   }
   if (!res.ok) throw new SearchError('Open Library didn’t answer.');
-  return relevantMatches(parseResults(await res.json(), 6), query).slice(0, 3);
+  const json: unknown = await res.json();
+  if (isbn) return parseResults(json, 3).map((m) => ({ ...m, isbn }));
+  return relevantMatches(parseResults(json, 6), query).slice(0, 3);
 }

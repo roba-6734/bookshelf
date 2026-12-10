@@ -8,22 +8,38 @@ import { arrivalStore } from './arrivalStore';
 import { CaptureStep } from './CaptureStep';
 import { CropStep } from './CropStep';
 import { DetailsStep } from './DetailsStep';
+import { ScanStep } from './ScanStep';
 import { saveNewBook, type NewBookDetails } from './saveBook';
 import styles from './AddSheet.module.css';
 
 type Step =
   | { kind: 'capture'; error?: string; busy?: boolean }
+  | { kind: 'scan' }
   | { kind: 'crop'; photo: Photo; quad?: Quad }
-  | { kind: 'details'; photo: Photo | null; quad?: Quad; cover: HTMLCanvasElement | null };
+  | {
+      kind: 'details';
+      photo: Photo | null;
+      quad?: Quad;
+      cover: HTMLCanvasElement | null;
+      /** a search to start with: typed on the first step, or a scanned ISBN */
+      query?: string;
+      scanned?: boolean;
+    };
 
-const STEPS = [
-  ['capture', 'Photo'],
+const PHOTO_STEPS = [
+  ['find', 'Find'],
   ['crop', 'Straighten'],
+  ['details', 'Details'],
+] as const;
+const SEARCH_STEPS = [
+  ['find', 'Find'],
   ['details', 'Details'],
 ] as const;
 
 /**
- * The add-book flow: photo → straighten → details → onto the shelf.
+ * The add-book flow. Find the book by searching (title, author or ISBN), by
+ * scanning its barcode, or from a photo of its cover (straightened, then
+ * read); then check the details and put it on the shelf.
  * Every step can be skipped; OCR failing is a normal path, not an error.
  */
 export function AddSheet() {
@@ -52,7 +68,7 @@ export function AddSheet() {
   }, []);
 
   // Free the working photo's object URL when it is replaced or the sheet closes.
-  const photo = step.kind === 'capture' ? null : step.photo;
+  const photo = step.kind === 'crop' || step.kind === 'details' ? step.photo : null;
   useEffect(() => () => void (photo && URL.revokeObjectURL(photo.url)), [photo]);
 
   const onPhoto = async (file: Blob) => {
@@ -64,8 +80,8 @@ export function AddSheet() {
     }
   };
 
-  const onSave = async (details: NewBookDetails) => {
-    const cover = step.kind === 'details' && step.cover ? await canvasToBlob(step.cover) : null;
+  const onSave = async (details: NewBookDetails, coverCanvas: HTMLCanvasElement | null) => {
+    const cover = coverCanvas ? await canvasToBlob(coverCanvas) : null;
     const id = crypto.randomUUID();
     arrivalStore.expect(id); // keep it off the shelf until the sheet has gone
     await saveNewBook(id, details, cover);
@@ -81,7 +97,10 @@ export function AddSheet() {
     trapTab(e, sheetRef.current);
   };
 
-  const current = STEPS.findIndex(([k]) => k === step.kind);
+  const photoPath = step.kind === 'crop' || (step.kind === 'details' && !!step.photo);
+  const STEPS = photoPath ? PHOTO_STEPS : SEARCH_STEPS;
+  const stage = step.kind === 'capture' || step.kind === 'scan' ? 'find' : step.kind;
+  const current = STEPS.findIndex(([k]) => k === stage);
 
   return (
     <motion.div
@@ -126,7 +145,15 @@ export function AddSheet() {
             busy={!!step.busy}
             error={step.error}
             onPhoto={onPhoto}
+            onSearch={(query) => setStep({ kind: 'details', photo: null, cover: null, query })}
+            onScan={() => setStep({ kind: 'scan' })}
             onSkip={() => setStep({ kind: 'details', photo: null, cover: null })}
+          />
+        )}
+        {step.kind === 'scan' && (
+          <ScanStep
+            onBack={() => setStep({ kind: 'capture' })}
+            onFound={(isbn) => setStep({ kind: 'details', photo: null, cover: null, query: isbn, scanned: true })}
           />
         )}
         {step.kind === 'crop' && (
@@ -140,8 +167,11 @@ export function AddSheet() {
         {step.kind === 'details' && (
           <DetailsStep
             cover={step.cover}
+            initialQuery={step.query}
             onBack={() =>
-              step.photo ? setStep({ kind: 'crop', photo: step.photo, quad: step.quad }) : setStep({ kind: 'capture' })
+              step.photo
+                ? setStep({ kind: 'crop', photo: step.photo, quad: step.quad })
+                : setStep(step.scanned ? { kind: 'scan' } : { kind: 'capture' })
             }
             onSave={onSave}
           />

@@ -556,3 +556,24 @@ It shows at most once a week, never over another message, and never while a book
 - *Considered:* recorded loops. They sound richer, but they'd add megabytes to an offline app and need licences.
 
 **The wall.** Chromium doesn't stitch SVG noise tiles, so the plaster showed a seam every 500px. The noise is now a 32 KB image made from periodic waves, which joins at its edges by construction.
+
+### Find a book without photographing it (2026-12-10)
+
+The add sheet now opens on **Find your book**, with three ways in:
+- **Search:** title, author or ISBN.
+- **Scan the barcode.**
+- **Photograph the cover:** the existing photo, straighten and read path.
+
+The step indicator shows *Find → Details*, or *Find → Straighten → Details* for a photo. "Type the details yourself" stays at the bottom for books Open Library doesn't have.
+
+- **ISBNs** are checked before anything is sent. Hyphens, spaces and ISBN-10s are accepted and turned into ISBN-13. A mistyped one says so instead of searching for the wrong book. A valid one searches `isbn:` and fills in the details straight away, since an ISBN names one edition.
+- **Covers come with the book.** Picking a match without a photo downloads its cover, the edition's own when found by ISBN, so the spine gets its real colour and the open book its real cover. This adds image requests to `covers.openlibrary.org`, which redirects to the Internet Archive (it runs Open Library). Nothing about you is sent beyond which cover to fetch.
+- **Scanning:**
+  - *Reading:* the live camera reads EAN-13 barcodes on the device. It uses the browser's own reader where there is one (Chrome on Android); otherwise it uses `barcode-detector`, which is ZXing compiled to WebAssembly. The user approved this dependency.
+  - *Loading:* the engine (946 KB, about 400 KB gzipped) is copied to `public/scan` at build time, like the OCR files. It loads only when Scan is tapped, never from a CDN, and is cached for offline use after the first scan.
+  - *Choosing the right code:* only 978/979 codes count. Another barcode gets a hint to look for the one starting 978 or 979.
+  - *Without a live camera:* if the camera is unavailable or blocked, the same reader takes a photo of the barcode instead.
+  - *Tested:* the live camera was tried with Chromium's fake webcam and the real Open Library. The barcode was read about 2 s after it came into view, the details were filled in at once, and the cover appeared about 3.5 s later. The camera stops when you leave the screen.
+- **Considered:**
+  - *Searching while you type:* it would send half-typed queries to Open Library, so search waits for the button or Enter.
+  - *Google Books:* it has more covers, but it needs an API key for reliable use and would be a second outside service.

@@ -4,7 +4,9 @@ import { StatusPicker } from '../book/StatusPicker';
 import { samplePixels } from '../../lib/image/canvas';
 import { buildQueries } from '../../lib/ocr/query';
 import { readCover } from '../../lib/ocr/readCover';
-import { coverUrl, searchOpenLibrary, SearchError, type BookMatch } from '../../lib/openLibrary';
+import { downloadCover } from '../../lib/image/downloadCover';
+import { toIsbn13 } from '../../lib/isbn';
+import { coverCandidates, coverUrl, searchOpenLibrary, SearchError, type BookMatch } from '../../lib/openLibrary';
 import { clothFor } from '../../lib/spine/clothColor';
 import { spineHeight } from '../../lib/spine/dimensions';
 import { pickSpineColors } from '../../lib/spine/color';
@@ -14,9 +16,13 @@ import type { NewBookDetails } from './saveBook';
 import styles from './DetailsStep.module.css';
 
 interface Props {
+  /** your photo of the cover, straightened */
   cover: HTMLCanvasElement | null;
+  /** search for this straight away (a typed search or a scanned ISBN) */
+  initialQuery?: string;
   onBack: () => void;
-  onSave: (details: NewBookDetails) => Promise<void>;
+  /** the cover to keep: your photo, or the one fetched from Open Library */
+  onSave: (details: NewBookDetails, cover: HTMLCanvasElement | null) => Promise<void>;
 }
 
 type Lookup =
@@ -34,10 +40,13 @@ const int = (s: string) => {
 };
 
 /** Identify (OCR → Open Library matches) and the details form, on one screen. */
-export function DetailsStep({ cover, onBack, onSave }: Props) {
+export function DetailsStep({ cover: photoCover, initialQuery, onBack, onSave }: Props) {
   const id = useId();
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle' });
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialQuery ?? '');
+  /** Without a photo, the picked match's cover comes from Open Library. */
+  const [fetched, setFetched] = useState<{ key: string; canvas: HTMLCanvasElement | null } | null>(null);
+  const coverAbort = useRef<AbortController | null>(null);
   const searchTouched = useRef(false);
   const abortRef = useRef<AbortController | null>(null);
   const titleRef = useRef<HTMLInputElement>(null);
@@ -86,6 +95,8 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
           break;
         }
       }
+      // An ISBN names one edition: fill it in straight away.
+      if (matches.length && toIsbn13(queries[0]!)) pick(matches[0]!);
       setLookup(
         matches.length
           ? { status: 'found', matches }
@@ -98,12 +109,17 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
     }
   };
 
-  // Read the cover, then look it up.
+  // Read the cover, then look it up; or start from the search we were given.
   useEffect(() => {
-    if (!cover) {
-      searchRef.current?.focus({ preventScroll: true });
-      return;
+    if (!photoCover) {
+      if (initialQuery) void runSearch(initialQuery);
+      else searchRef.current?.focus({ preventScroll: true });
+      return () => {
+        abortRef.current?.abort();
+        coverAbort.current?.abort();
+      };
     }
+    const cover = photoCover;
     let live = true;
     setLookup({ status: 'reading', progress: 0 });
     readCover(cover, (p) => live && setLookup((l) => (l.status === 'reading' ? { status: 'reading', progress: p } : l)))
@@ -120,10 +136,25 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
       abortRef.current?.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cover]);
+  }, [photoCover]);
+
+  const fetchCover = (m: BookMatch | null) => {
+    coverAbort.current?.abort();
+    if (photoCover || !m) {
+      setFetched(null);
+      return;
+    }
+    const ac = new AbortController();
+    coverAbort.current = ac;
+    setFetched({ key: m.key, canvas: null });
+    void downloadCover(coverCandidates(m), ac.signal).then((canvas) => {
+      if (!ac.signal.aborted) setFetched({ key: m.key, canvas });
+    });
+  };
 
   const pick = (m: BookMatch) => {
     setPicked(m);
+    fetchCover(m);
     setTitle(mainTitle(m.title));
     setAuthor(m.author ?? '');
     setYear(m.year ? String(m.year) : '');
@@ -133,10 +164,13 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
 
   const noneOfThese = () => {
     setPicked(null);
+    fetchCover(null);
     titleRef.current?.focus();
   };
 
   // Spine colours come from the cover; books without one get a cloth colour.
+  const cover = photoCover ?? fetched?.canvas ?? null;
+  const coverLoading = !photoCover && !!fetched && !fetched.canvas && !!picked && coverCandidates(picked).length > 0;
   const coverColors = useMemo(() => (cover ? pickSpineColors(samplePixels(cover)) : null), [cover]);
   const coverSrc = useObjectUrl(cover);
   const narrow = useNarrow();
@@ -165,10 +199,11 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
         year: int(year),
         pageCount: int(pages),
         openLibraryKey: picked ? picked.key : undefined,
+        isbn: picked?.isbn,
         status: readStatus === 'read' ? undefined : readStatus,
         dateStarted: started || undefined,
         dateFinished: finished || undefined,
-      });
+      }, cover);
     } catch {
       setSaving(false);
       setSaveError('Couldn’t save the book. Try again.');
@@ -182,29 +217,33 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
         ? `Looking up “${lookup.query}”…`
         : lookup.status === 'found'
           ? picked
-            ? 'Filled in from Open Library. Check the details, then add it to your shelf.'
+            ? coverLoading
+              ? 'Filled in from Open Library. Fetching the cover…'
+              : 'Filled in from Open Library. Check the details, then add it to your shelf.'
             : 'Pick the right one to fill in the details.'
           : lookup.status === 'none'
             ? lookup.message
-            : 'Search by title or author to fill in the rest.';
+            : 'Search by title, author or ISBN to fill in the rest.';
 
   return (
     <form className={styles.details} onSubmit={submit} noValidate>
       <div className={styles.grid}>
         {cover && (
-          <aside className={styles.coverCol} aria-label="Your cover">
+          <aside className={styles.coverCol} aria-label={photoCover ? 'Your cover' : 'Cover'}>
             <div className={styles.standing}>
               {coverSrc && (
                 <img
                   className={styles.cover}
                   src={coverSrc}
-                  alt="Your straightened cover"
+                  alt={photoCover ? 'Your straightened cover' : 'Cover from Open Library'}
                   style={{ height: Math.round(spineHeight(preview.coverAspect) * scale) }}
                 />
               )}
               <SpinePreview book={preview} scale={scale} />
             </div>
-            <p className={styles.caption}>The spine takes its colour from the cover.</p>
+            <p className={styles.caption}>
+              {photoCover ? 'The spine takes its colour from the cover.' : 'Cover from Open Library. The spine takes its colour from it.'}
+            </p>
           </aside>
         )}
 
@@ -215,7 +254,7 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
             </h3>
             <div className={styles.searchRow}>
               <label htmlFor={`${id}-q`} className="visually-hidden">
-                Search by title or author
+                Search by title, author or ISBN
               </label>
               <input
                 ref={searchRef}
@@ -223,7 +262,7 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
                 type="search"
                 enterKeyHint="search"
                 autoComplete="off"
-                placeholder="Title or author"
+                placeholder="Title, author or ISBN"
                 value={search}
                 onChange={(e) => {
                   searchTouched.current = true;
@@ -260,7 +299,7 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
                         onClick={() => pick(m)}
                       >
                         <span className={styles.matchCover}>
-                          <MatchCover coverId={m.coverId} />
+                          <MatchCover coverId={m.coverId} isbn={m.isbn} />
                         </span>
                         <span className={styles.matchTitle}>{m.title}</span>
                         <span className={styles.matchMeta}>{[m.author, m.year].filter(Boolean).join(', ')}</span>
@@ -375,10 +414,16 @@ function useObjectUrl(canvas: HTMLCanvasElement | null): string | undefined {
   return url;
 }
 
-function MatchCover({ coverId }: { coverId?: number }) {
-  const [failed, setFailed] = useState(false);
-  if (!coverId || failed) return <span className={styles.noCover}>No cover</span>;
-  return <img src={coverUrl(coverId, 'M')} alt="" onError={() => setFailed(true)} />;
+/** Found by ISBN, the edition's own cover; otherwise the work's, as Open Library lists it. */
+function MatchCover({ coverId, isbn }: { coverId?: number; isbn?: string }) {
+  const sources = [
+    ...(isbn ? [`https://covers.openlibrary.org/b/isbn/${isbn}-M.jpg?default=false`] : []),
+    ...(coverId ? [coverUrl(coverId, 'M')] : []),
+  ];
+  const [failed, setFailed] = useState(0);
+  const src = sources[failed];
+  if (!src) return <span className={styles.noCover}>No cover</span>;
+  return <img src={src} alt="" onError={() => setFailed((n) => n + 1)} />;
 }
 
 function useNarrow(): boolean {

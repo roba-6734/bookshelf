@@ -10,6 +10,7 @@ export interface NewBookDetails {
   year?: number;
   pageCount?: number;
   openLibraryKey?: string;
+  isbn?: string;
   status?: ReadingStatus;
   dateStarted?: string;
   dateFinished?: string;

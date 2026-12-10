@@ -1,0 +1,86 @@
+.wrap {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: 100%;
+  padding: var(--space-5) var(--space-4);
+}
+
+/* The camera, in a dark frame, with a window the shape of a barcode. */
+.viewfinder {
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: #111611;
+}
+
+.viewfinder[hidden] {
+  display: none;
+}
+
+.video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  /* dim everything but the window */
+  background:
+    linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.42)) top / 100% 28% no-repeat,
+    linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.42)) bottom / 100% 28% no-repeat,
+    linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.42)) left center / 12% 44% no-repeat,
+    linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.42)) right center / 12% 44% no-repeat;
+}
+
+.frame::after {
+  content: '';
+  position: absolute;
+  inset: 28% 12%;
+  border: 2px solid rgb(255 255 255 / 0.85);
+  border-radius: 6px;
+  transition: border-color var(--dur-quick);
+}
+
+.viewfinder[data-state='found'] .frame::after {
+  border-color: var(--lamp);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lamp) 35%, transparent);
+}
+
+/* a thin line across the window, where the barcode goes */
+.line {
+  width: 70%;
+  height: 2px;
+  background: color-mix(in srgb, var(--lamp) 80%, transparent);
+  box-shadow: 0 0 8px var(--lamp);
+}
+
+.viewfinder[data-state='starting'] .line {
+  opacity: 0;
+}
+
+.status {
+  max-width: 30em;
+  text-align: center;
+  font-size: var(--step-16);
+  text-wrap: balance;
+}
+
+.status:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}

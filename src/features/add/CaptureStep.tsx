@@ -1,27 +1,37 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import controls from '../../ui/controls.module.css';
 import styles from './CaptureStep.module.css';
 
 interface Props {
   busy: boolean;
   error?: string;
+  onSearch: (query: string) => void;
+  onScan: () => void;
   onPhoto: (file: Blob) => void;
   onSkip: () => void;
 }
 
 const coarse = () => window.matchMedia('(pointer: coarse)').matches;
 
-/** Camera on a phone; a file picker, drag-and-drop or paste on a computer. */
-export function CaptureStep({ busy, error, onPhoto, onSkip }: Props) {
+/**
+ * Three ways to find a book: search Open Library by title, author or ISBN;
+ * scan the barcode on the back; or photograph the cover (and read it).
+ * On a computer a cover photo can also be dropped or pasted anywhere here.
+ */
+export function CaptureStep({ busy, error, onSearch, onScan, onPhoto, onSkip }: Props) {
+  const id = useId();
   const cameraRef = useRef<HTMLInputElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const firstRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const scanRef = useRef<HTMLButtonElement>(null);
+  const [query, setQuery] = useState('');
   const [over, setOver] = useState(false);
   const [phone] = useState(coarse);
 
+  // On a computer, start typing; on a phone, don't throw up the keyboard.
   useEffect(() => {
-    firstRef.current?.focus({ preventScroll: true });
-  }, []);
+    (phone ? scanRef : searchRef).current?.focus({ preventScroll: true });
+  }, [phone]);
 
   // Paste an image (e.g. a screenshot of a cover).
   useEffect(() => {
@@ -49,65 +59,82 @@ export function CaptureStep({ busy, error, onPhoto, onSkip }: Props) {
     if (file) onPhoto(file);
   };
 
-  return (
-    <div className={styles.wrap}>
-      <div
-        className={styles.drop}
-        data-over={over || undefined}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={onDrop}
-      >
-        <svg className={styles.mark} viewBox="0 0 64 80" aria-hidden="true">
-          <rect x="6" y="4" width="52" height="72" rx="2" fill="none" stroke="currentColor" strokeWidth="2" />
-          <path d="M2 14V2h12M62 14V2H50M2 66v12h12M62 66v12H50" fill="none" stroke="currentColor" strokeWidth="2.5" />
-        </svg>
-        <p className={styles.lead}>Photograph the front cover, flat, in good light.</p>
-        <p className={styles.sub}>You’ll straighten it next, so it doesn’t have to be perfect.</p>
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) onSearch(query.trim());
+    else searchRef.current?.focus();
+  };
 
-        <div className={styles.actions}>
-          {phone && (
-            <button
-              ref={firstRef}
-              type="button"
-              className={controls.primary}
-              disabled={busy}
-              onClick={() => cameraRef.current?.click()}
-            >
-              Take photo
-            </button>
-          )}
-          <button
-            ref={phone ? undefined : firstRef}
-            type="button"
-            className={phone ? controls.secondary : controls.primary}
-            disabled={busy}
-            onClick={() => fileRef.current?.click()}
-          >
-            Choose a photo
+  return (
+    <div
+      className={styles.wrap}
+      data-over={over || undefined}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+      }}
+      onDrop={onDrop}
+    >
+      <form className={styles.search} onSubmit={submit} role="search" aria-labelledby={`${id}-label`}>
+        <label id={`${id}-label`} htmlFor={`${id}-q`} className={styles.lead}>
+          Find your book
+        </label>
+        <div className={styles.searchRow}>
+          <input
+            ref={searchRef}
+            id={`${id}-q`}
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            placeholder="Title, author or ISBN"
+            aria-describedby={`${id}-sub`}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="submit" className={phone ? controls.secondary : controls.primary} disabled={busy}>
+            Search
           </button>
         </div>
-        {!phone && <p className={styles.hint}>Or drop it here, or paste it.</p>}
-        <p className={styles.status} role="status">
-          {busy ? 'Opening photo…' : ''}
+        <p id={`${id}-sub`} className={styles.sub}>
+          Searches Open Library, and brings the cover with it.
         </p>
-        {error && (
-          <p className={controls.error} role="alert">
-            {error}
-          </p>
-        )}
+      </form>
 
-        <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => take(e.currentTarget)} />
-        <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => take(e.currentTarget)} />
+      <p className={styles.or}>or</p>
+
+      <div className={styles.actions}>
+        <button ref={scanRef} type="button" className={phone ? controls.primary : controls.secondary} disabled={busy} onClick={onScan}>
+          Scan the barcode
+        </button>
+        <button
+          type="button"
+          className={controls.secondary}
+          disabled={busy}
+          onClick={() => (phone ? cameraRef : fileRef).current?.click()}
+        >
+          {phone ? 'Photograph the cover' : 'Use a photo of the cover'}
+        </button>
       </div>
+      {!phone && <p className={styles.hint}>You can also drop or paste a photo of the cover here.</p>}
+      <p className={styles.status} role="status">
+        {busy ? 'Opening photo…' : ''}
+      </p>
+      {error && (
+        <p className={controls.error} role="alert">
+          {error}
+        </p>
+      )}
+
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => take(e.currentTarget)} />
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => take(e.currentTarget)} />
 
       <p className={styles.skip}>
-        No photo to hand?{' '}
+        Not on Open Library?{' '}
         <button type="button" className={controls.text} onClick={onSkip}>
-          Type the details instead
+          Type the details yourself
         </button>
       </p>
     </div>
