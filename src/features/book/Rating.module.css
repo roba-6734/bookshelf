@@ -1,0 +1,47 @@
+.rating {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.star {
+  display: grid;
+  place-items: center;
+  width: max(36px, var(--target-sm));
+  height: max(36px, var(--target-sm));
+  margin-left: -6px;
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+
+.star:first-of-type {
+  margin-left: -8px;
+}
+
+.star svg {
+  width: 22px;
+  height: 22px;
+  fill: transparent;
+  stroke: var(--pencil);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  transition: fill var(--dur-quick) linear;
+}
+
+.star[data-on] svg {
+  fill: var(--stamp-violet);
+  stroke: var(--stamp-violet);
+}
+
+.star:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.hint {
+  margin-left: var(--space-2);
+  color: var(--pencil);
+  font-size: var(--step-14);
+}

@@ -1,0 +1,32 @@
+.dialog {
+  width: min(26rem, calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-5);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--wove);
+  color: var(--graphite);
+  box-shadow: 0 20px 48px -16px rgb(0 0 0 / 0.5);
+}
+
+.dialog::backdrop {
+  background: rgb(26 30 27 / 0.55);
+}
+
+.title {
+  font-size: var(--step-18);
+  font-weight: 640;
+  font-stretch: 106%;
+  text-wrap: balance;
+}
+
+.body {
+  margin-top: var(--space-2);
+  color: var(--pencil);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}

@@ -1,0 +1,113 @@
+.bar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'mark controls add';
+  align-items: center;
+  gap: var(--space-4) var(--space-5);
+}
+
+.wordmark {
+  grid-area: mark;
+  font-size: var(--step-21);
+  font-weight: 740;
+  font-stretch: 112%;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+
+.controls {
+  grid-area: controls;
+  justify-self: end;
+  width: min(100%, 22rem);
+}
+
+.search {
+  position: relative;
+  display: block;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  translate: 0 -50%;
+  color: var(--pencil);
+  pointer-events: none;
+}
+
+.search input,
+.sort select {
+  height: var(--control-h);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background-color: var(--wove);
+  font-size: var(--step-16);
+}
+
+.search input {
+  width: 100%;
+  padding: 0 var(--space-3) 0 34px;
+}
+
+.search input::placeholder {
+  color: var(--pencil);
+  opacity: 1;
+}
+
+.search input:focus-visible,
+.sort select:focus-visible {
+  border-color: var(--stamp-violet);
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step-14);
+  color: var(--pencil);
+  white-space: nowrap;
+}
+
+.sort select {
+  padding: 0 28px 0 var(--space-3);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23272926' stroke-width='1.4'/%3E%3C/svg%3E")
+      no-repeat right 10px center / 10px 6px,
+    var(--wove);
+  appearance: none;
+  color: var(--graphite);
+  cursor: pointer;
+}
+
+.add {
+  grid-area: add;
+  appearance: none;
+  height: var(--control-h);
+  padding: 0 var(--space-5);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--stamp-violet);
+  color: var(--wove);
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.add:hover {
+  background: var(--stamp-violet-press);
+}
+
+@media (max-width: 600px) {
+  .bar {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'mark add'
+      'controls controls';
+  }
+  .controls {
+    justify-self: stretch;
+    width: 100%;
+  }
+}

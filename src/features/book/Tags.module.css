@@ -1,0 +1,63 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.list {
+  display: contents;
+  list-style: none;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--step-16);
+  color: var(--graphite);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: var(--target-sm);
+  height: var(--target-sm);
+  margin-left: -4px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--pencil);
+  cursor: pointer;
+}
+
+.remove svg {
+  width: 9px;
+  height: 9px;
+}
+
+.remove:hover {
+  color: var(--graphite);
+  background: color-mix(in srgb, var(--graphite) 7%, transparent);
+}
+
+.add input {
+  width: 7.5rem;
+  height: var(--target-sm);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--graphite) 35%, transparent);
+  background: none;
+  font-size: var(--step-16);
+}
+
+.add input::placeholder {
+  color: var(--pencil);
+  opacity: 1;
+}
+
+.add input:focus-visible {
+  border-bottom-color: var(--stamp-violet);
+  border-radius: 0;
+  box-shadow: 0 1px 0 var(--stamp-violet);
+}

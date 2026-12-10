@@ -1,0 +1,56 @@
+.notes {
+  display: grid;
+  align-content: start;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.heading {
+  font-size: var(--step-14);
+  font-weight: 620;
+  font-stretch: 112%;
+  color: var(--graphite);
+}
+
+/* A quiet stamp: appears after each save, never animates for attention. */
+.status {
+  min-height: 1.4em;
+  font-size: var(--step-14);
+  font-weight: 600;
+  font-stretch: 75%;
+  letter-spacing: 0.04em;
+  color: var(--stamp-violet);
+  opacity: 0;
+  transition: opacity 300ms linear;
+}
+
+.status[data-state='saved'] {
+  opacity: 0.85;
+}
+
+.status[data-state='error'] {
+  opacity: 1;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  color: #9b2c1f;
+  max-width: 18rem;
+  text-align: right;
+}
+
+.hint {
+  max-width: var(--measure);
+  margin-top: var(--space-1);
+  color: var(--pencil);
+  font-size: var(--step-12);
+}
+
+/* Same height as the empty editor, so nothing jumps when it arrives. */
+.loading {
+  min-height: 6rem;
+}

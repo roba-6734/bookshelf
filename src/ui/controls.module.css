@@ -1,0 +1,116 @@
+/*
+ * Shared controls for the quiet parts of the app (the add flow first).
+ * Same look as the shelf's and the book's buttons and fields.
+ */
+.primary,
+.secondary,
+.danger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-control);
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--stamp-violet);
+  color: var(--wove);
+}
+
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--stamp-violet-press);
+  }
+}
+
+.secondary {
+  border: 1px solid var(--color-field-border);
+  background: none;
+  color: var(--graphite);
+  font-weight: 540;
+}
+
+@media (hover: hover) {
+  .secondary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--graphite) 5%, transparent);
+  }
+}
+
+.danger {
+  border: 0;
+  background: var(--color-danger);
+  color: var(--wove);
+}
+
+@media (hover: hover) {
+  .danger:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--color-danger) 85%, black);
+  }
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.text {
+  appearance: none;
+  min-height: var(--control-h);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--stamp-violet);
+  font-weight: 540;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .text:hover {
+    color: var(--stamp-violet-press);
+  }
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--step-14);
+  color: var(--pencil);
+}
+
+.field input {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: var(--slip);
+  color: var(--graphite);
+  font-size: var(--step-16);
+}
+
+.field input:focus-visible {
+  border-color: var(--stamp-violet);
+}
+
+.field input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* Error text: a dark red that passes AA on Wove (6.6:1) and Slip (7:1). */
+.error {
+  color: var(--color-danger);
+  font-size: var(--step-14);
+}

@@ -1,0 +1,103 @@
+/*
+ * The steel stack. Every slot has the same outer height (--row-h), so wrapped
+ * rows line up and one repeating gradient paints a bay and a ledge per row.
+ */
+.stack {
+  --row-h: calc(240px * var(--spine-scale) + var(--bay-padding-top));
+  --row-pitch: calc(var(--row-h) + var(--ledge-height));
+  position: relative;
+  padding: 0 var(--upright);
+  background: var(--stack-enamel);
+  border-radius: 2px;
+  box-shadow:
+    inset 1px 0 0 var(--stack-enamel-light),
+    inset -1px 0 0 var(--stack-enamel-dark),
+    0 1px 0 rgb(0 0 0 / 0.08);
+  --upright: var(--space-5);
+}
+
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ledge-height) 1px;
+  margin: 0;
+  padding: 0 var(--space-3) var(--ledge-height);
+  isolation: isolate;
+  background:
+    /* the reading lamp: a faint static glow from the top left */
+    radial-gradient(ellipse 55% 40% at 15% 0%, color-mix(in srgb, var(--lamp) 16%, transparent), transparent 70%),
+    /* shadow of the shelf above, inside each bay */
+    repeating-linear-gradient(
+      to bottom,
+      #2b322d 0,
+      var(--bay-shadow) calc(var(--row-h) * 0.45),
+      var(--bay-shadow) var(--row-h),
+      var(--stack-enamel-light) var(--row-h),
+      var(--stack-enamel) calc(var(--row-h) + 2px),
+      var(--stack-enamel) calc(var(--row-pitch) - 3px),
+      var(--stack-enamel-dark) var(--row-pitch)
+    );
+  /* inner edges of the uprights */
+  box-shadow:
+    inset 6px 0 8px -6px rgb(0 0 0 / 0.6),
+    inset -6px 0 8px -6px rgb(0 0 0 / 0.5);
+}
+
+/* The empty bay: one line and one action, standing on the ledge. */
+.emptyRow {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--row-pitch);
+  padding-bottom: calc(var(--ledge-height) + var(--space-5));
+  padding-inline: var(--space-5);
+}
+
+.emptyCopy {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.emptyText {
+  color: var(--wove);
+  font-size: var(--step-18);
+}
+
+.primary {
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 0 var(--space-5);
+  min-height: 44px;
+  background: var(--stamp-violet);
+  color: var(--wove);
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.primary:hover {
+  background: var(--stamp-violet-press);
+}
+
+/* On the dark bay the violet needs an edge to read as a button. */
+.emptyRow .primary {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--wove) 45%, transparent);
+}
+
+.emptyRow .primary:focus-visible {
+  outline: 2px solid var(--wove);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .stack {
+    --upright: var(--space-2);
+  }
+  .rows {
+    padding-inline: var(--space-2);
+  }
+  .emptyRow {
+    padding-inline: var(--space-4);
+  }
+}

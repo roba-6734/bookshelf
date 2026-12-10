@@ -1,0 +1,103 @@
+/*
+ * Design tokens. See DESIGN_NOTES.md §3–6.
+ * The spines are the only colour; everything here stays quiet.
+ */
+:root {
+  /* Palette */
+  --plaster: #e3e5e1; /* wall, app background */
+  --stack-enamel: #66736b; /* painted steel shelf */
+  --stack-enamel-light: #7b877f; /* ledge top edge, catching the lamp */
+  --stack-enamel-dark: #535e57; /* ledge front face */
+  --bay-shadow: #3f4842; /* back of a shelf bay */
+  --wove: #f5f5f1; /* page paper, fields */
+  --slip: #fbfbf8; /* the date slip and quote fields: a card tucked in the book */
+  --graphite: #272926; /* text */
+  --pencil: #5e605b; /* secondary text, page numbers */
+  --stamp-violet: #4f3a94; /* the one accent */
+  --stamp-violet-press: #3f2e78;
+  --lamp: #f2d9a0; /* only as a faint static glow */
+
+  /* Semantic aliases */
+  --color-bg: var(--plaster);
+  --color-text: var(--graphite);
+  --color-text-muted: var(--pencil);
+  --color-accent: var(--stamp-violet);
+  --color-focus: var(--stamp-violet);
+  --color-rule: color-mix(in srgb, var(--graphite) 14%, transparent);
+  /* errors and destructive actions: 6.6:1 on Wove */
+  --color-danger: #a3292c;
+  --color-field-border: color-mix(in srgb, var(--graphite) 22%, transparent);
+
+  /* Controls: 40px with a pointer, 44px on touch screens */
+  --control-h: 40px;
+  /* Small icon buttons (remove a tag, a quote) and the rating stars */
+  --target-sm: 32px;
+
+  /* Type */
+  --font-ui: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-text: 'Literata Variable', 'Literata', Georgia, serif;
+
+  /* Bringhurst scale */
+  --step-12: 0.75rem;
+  --step-14: 0.875rem;
+  --step-16: 1rem;
+  --step-18: 1.125rem;
+  --step-21: 1.3125rem;
+  --step-24: 1.5rem;
+  --step-36: 2.25rem;
+  --step-48: 3rem;
+
+  --leading-ui: 1.35;
+  --leading-text: 1.65;
+  --measure: 34em;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Shelf geometry */
+  --spine-scale: 1;
+  --ledge-height: 14px;
+  --bay-padding-top: 28px;
+
+  /* Radii: small, and only on things that are rounded in life */
+  --radius-control: 3px;
+
+  /* Motion */
+  --dur-quick: 150ms;
+  --dur-sort: 450ms;
+  --dur-open: 900ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* Focus */
+  --focus-ring: 0 0 0 2px var(--plaster), 0 0 0 4px var(--color-focus);
+}
+
+@media (max-width: 640px) {
+  :root {
+    --spine-scale: 0.8;
+    --ledge-height: 12px;
+    --bay-padding-top: 20px;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-h: 44px;
+    --target-sm: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-quick: 0ms;
+    --dur-sort: 0ms;
+    --dur-open: 200ms;
+  }
+}

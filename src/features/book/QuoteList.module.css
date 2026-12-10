@@ -1,0 +1,158 @@
+.quotes {
+  margin-top: var(--space-7);
+  max-width: var(--measure);
+}
+
+.heading {
+  font-size: var(--step-14);
+  font-weight: 620;
+  font-stretch: 112%;
+  margin-bottom: var(--space-4);
+}
+
+.list {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+
+/* Pulled quote: italic, a hanging opening mark, the page number in pencil. */
+.quote {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+}
+
+.quote figure {
+  margin: 0;
+}
+
+.quote blockquote {
+  margin: 0;
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--step-21);
+  line-height: 1.5;
+  text-indent: -0.42em;
+  white-space: pre-wrap;
+}
+
+.quote blockquote::before {
+  content: '“';
+}
+
+.quote blockquote::after {
+  content: '”';
+}
+
+.quote figcaption {
+  margin-top: var(--space-1);
+  color: var(--pencil);
+  font-family: var(--font-text);
+  font-size: var(--step-14);
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  width: var(--target-sm);
+  height: var(--target-sm);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--pencil);
+  cursor: pointer;
+}
+
+.remove svg {
+  width: 10px;
+  height: 10px;
+}
+
+.remove:hover {
+  background: color-mix(in srgb, var(--graphite) 7%, transparent);
+}
+
+.addButton,
+.cancel {
+  appearance: none;
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: none;
+  font-weight: 540;
+  cursor: pointer;
+}
+
+.addButton:hover,
+.cancel:hover {
+  background: color-mix(in srgb, var(--graphite) 5%, transparent);
+}
+
+.form {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--step-14);
+  color: var(--pencil);
+}
+
+.field textarea,
+.field input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: var(--slip);
+  color: var(--graphite);
+}
+
+.field textarea {
+  resize: vertical;
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--step-18);
+  line-height: 1.5;
+}
+
+.field input {
+  height: var(--control-h);
+}
+
+.field textarea:focus-visible,
+.field input:focus-visible {
+  border-color: var(--stamp-violet);
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.save {
+  appearance: none;
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--stamp-violet);
+  color: var(--wove);
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.save:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

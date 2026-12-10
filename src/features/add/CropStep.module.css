@@ -1,0 +1,185 @@
+.crop {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  background: var(--bay-shadow);
+  color: var(--wove);
+}
+
+.hint {
+  padding: var(--space-3) var(--space-4) 0;
+  text-align: center;
+  font-size: var(--step-14);
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.frame {
+  position: relative;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.shade {
+  fill: rgb(26 30 27 / 0.58);
+}
+
+.edge,
+.edgeUnder {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+}
+
+/* A dark line under the light one, so the outline reads on pale and dark covers alike. */
+.edgeUnder {
+  stroke: rgb(26 30 27 / 0.55);
+  stroke-width: 4;
+}
+
+.edge {
+  stroke: var(--wove);
+  stroke-width: 2;
+}
+
+.edge[data-invalid] {
+  stroke: #ff9b8f;
+  stroke-dasharray: 6 5;
+}
+
+/* 44px touch target; the visible ring is 18px. */
+.handle {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.handle::before {
+  content: '';
+  position: absolute;
+  inset: 13px;
+  border: 2px solid var(--wove);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--stamp-violet) 70%, transparent);
+  box-shadow: 0 0 0 1px rgb(26 30 27 / 0.5);
+  transition: transform var(--dur-quick);
+}
+
+.handle[data-active] {
+  cursor: grabbing;
+}
+
+.handle[data-active]::before,
+.handle:hover::before {
+  transform: scale(1.25);
+}
+
+.handle:focus-visible {
+  outline: none;
+}
+
+.handle:focus-visible::before {
+  box-shadow:
+    0 0 0 2px var(--bay-shadow),
+    0 0 0 4px var(--wove);
+}
+
+/* Magnifier: shows the corner under your finger, on the other side of the photo. */
+.loupe {
+  position: absolute;
+  top: 8px;
+  width: 112px;
+  height: 112px;
+  border: 2px solid var(--wove);
+  border-radius: 50%;
+  background-color: var(--bay-shadow);
+  background-repeat: no-repeat;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+
+.loupe[data-side='left'] {
+  left: 8px;
+}
+
+.loupe[data-side='right'] {
+  right: 8px;
+}
+
+.loupe::before,
+.loupe::after {
+  content: '';
+  position: absolute;
+  background: var(--wove);
+  box-shadow: 0 0 0 1px rgb(26 30 27 / 0.5);
+}
+
+.loupe::before {
+  left: 50%;
+  top: 38px;
+  width: 1px;
+  height: 36px;
+}
+
+.loupe::after {
+  top: 50%;
+  left: 38px;
+  height: 1px;
+  width: 36px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) max(var(--space-3), env(safe-area-inset-bottom));
+  background: var(--wove);
+  color: var(--graphite);
+}
+
+.spacer {
+  flex: 1;
+}
+
+@media (max-width: 640px) {
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .spacer {
+    display: none;
+  }
+  .actions > :last-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}

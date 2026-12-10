@@ -1,0 +1,159 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useLocation, useMatch, useNavigate } from 'react-router';
+import { useArrival } from '../add/arrivalStore';
+import { useOffShelfId } from '../book/openBookStore';
+import { useBooks, useShelves } from '../../data/hooks';
+import { library } from '../../data/library';
+import { isUserShelf } from '../../data/shelves';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { toast } from '../../ui/toast';
+import { matchesQuery } from '../../lib/search';
+import { sortBooks } from '../../lib/sort';
+import { EmptyShelf, Shelf } from './Shelf';
+import { LibraryFooter } from './LibraryFooter';
+import { ShelfFilter, ShelfToolbar, SortControl } from './ShelfToolbar';
+import { useShelfParams } from './useShelfParams';
+import styles from './ShelfPage.module.css';
+
+const plural = (n: number) => (n === 1 ? '1 book' : `${n} books`);
+
+export function ShelfPage() {
+  const books = useBooks();
+  const navigate = useNavigate();
+  const { sort, query, shelf: shelfParam, setSort, setQuery, setShelf } = useShelfParams();
+  const userShelves = (useShelves() ?? []).filter(isUserShelf);
+  // An unknown ?shelf= (deleted, or a stale link) shows everything.
+  const shelf = userShelves.find((s) => s.id === shelfParam);
+  const [removing, setRemoving] = useState(false);
+
+  const arrival = useArrival();
+  // A book just added waits off the shelf until the add sheet has gone.
+  const waiting = arrival && !arrival.ready ? arrival.id : null;
+  const sorted = useMemo(
+    () =>
+      books
+        ? sortBooks(
+            books.filter((b) => b.id !== waiting && (!shelf || b.shelfIds.includes(shelf.id))),
+            sort,
+          )
+        : [],
+    [books, sort, waiting, shelf],
+  );
+  const arrived = arrival?.ready ? books?.find((b) => b.id === arrival.id) : undefined;
+
+  // Bring the new book into view and put focus on it, where Enter opens it.
+  const arrivedId = arrived?.id;
+  const [announce, setAnnounce] = useState('');
+  useEffect(() => {
+    if (!arrived) return;
+    setAnnounce(`Added ${arrived.title} to your shelf.`);
+    const t = setTimeout(() => setAnnounce(''), 6000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [arrivedId]);
+  useEffect(() => {
+    if (!arrivedId) return;
+    const raf = requestAnimationFrame(() => {
+      const spine = document.querySelector<HTMLButtonElement>(`[data-book-id="${arrivedId}"] button`);
+      if (!spine) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      spine.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+      spine.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [arrivedId]);
+  const matches = useMemo(
+    () => (query.trim() ? new Set(sorted.filter((b) => matchesQuery(b, query)).map((b) => b.id)) : undefined),
+    [sorted, query],
+  );
+  const layoutKey = `${sort}|${shelf?.id ?? ''}|${sorted.length}`;
+  const { search } = useLocation();
+  const offShelf = useOffShelfId();
+  // Keep ?sort and ?q in the book's URL, so the shelf behind doesn't re-sort.
+  const openBook = useMemo(
+    () => (id: string) => navigate({ pathname: `/book/${id}`, search }, { state: { fromShelf: true } }),
+    [navigate, search],
+  );
+  const adding = !!useMatch('/add');
+  const addBook = () => navigate({ pathname: '/add', search }, { state: { fromShelf: true } });
+  const hasBooks = !!books && books.length > 0;
+
+  return (
+    <div className={styles.page} inert={offShelf !== null || adding}>
+      <header className={styles.header}>
+        <ShelfToolbar query={query} onQuery={setQuery} onAdd={addBook} showSearch={hasBooks} />
+      </header>
+      <main>
+        {books === undefined ? null : !hasBooks ? (
+          <EmptyShelf onAdd={addBook} />
+        ) : (
+          <>
+            <div className={styles.statusRow}>
+              <p className={styles.status} aria-live="polite">
+                {!matches ? (
+                  shelf ? (
+                    <>
+                      {plural(sorted.length)} on {shelf.name}.{' '}
+                      <button type="button" className={styles.textButton} onClick={() => setRemoving(true)}>
+                        Remove this shelf
+                      </button>
+                    </>
+                  ) : (
+                    plural(books.length)
+                  )
+                ) : matches.size === 0 ? (
+                  <>
+                    No books match “{query.trim()}”.{' '}
+                    <button type="button" className={styles.textButton} onClick={() => setQuery('')}>
+                      Clear search
+                    </button>
+                  </>
+                ) : (
+                  `${matches.size} of ${plural(sorted.length)} match`
+                )}
+              </p>
+              <div className={styles.controls}>
+                {userShelves.length > 0 && (
+                  <ShelfFilter shelves={userShelves} value={shelf?.id ?? ''} onChange={setShelf} />
+                )}
+                <SortControl sort={sort} onSort={setSort} />
+              </div>
+            </div>
+            {shelf && sorted.length === 0 && (
+              <p className={styles.emptyShelf}>
+                No books on {shelf.name} yet. Open a book and tick {shelf.name} under Shelves.
+              </p>
+            )}
+            <Shelf
+              books={sorted}
+              matches={matches}
+              layoutKey={layoutKey}
+              offShelfId={offShelf}
+              arrivingId={arrival?.ready ? arrival.id : null}
+              onOpen={openBook}
+            />
+          </>
+        )}
+      </main>
+      {books !== undefined && <LibraryFooter bookCount={books.length} />}
+      <ConfirmDialog
+        open={removing && !!shelf}
+        title={shelf ? `Remove the ${shelf.name} shelf?` : ''}
+        confirmLabel="Remove shelf"
+        danger
+        onConfirm={() => {
+          const s = shelf!;
+          setRemoving(false);
+          setShelf('');
+          void library.deleteShelf(s.id).then(() => toast.show(`Removed the ${s.name} shelf.`));
+        }}
+        onCancel={() => setRemoving(false)}
+      >
+        <p>The books on it stay in your library.</p>
+      </ConfirmDialog>
+      <p className="visually-hidden" role="status">
+        {announce}
+      </p>
+    </div>
+  );
+}

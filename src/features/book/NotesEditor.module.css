@@ -1,0 +1,91 @@
+.editor {
+  min-height: 6rem;
+}
+
+/* Long-form reading and writing: Literata, ~60–70 characters, generous leading. */
+.prose {
+  max-width: var(--measure);
+  min-height: 6rem;
+  outline: none;
+  font-family: var(--font-text);
+  font-size: var(--step-18);
+  line-height: var(--leading-text);
+  font-optical-sizing: auto;
+  color: var(--graphite);
+  caret-color: var(--stamp-violet);
+  overflow-wrap: break-word;
+  hanging-punctuation: first;
+}
+
+.prose:focus-visible {
+  box-shadow: none;
+}
+
+.prose :global(p) {
+  margin: 0 0 0.9em;
+}
+
+.prose :global(h1),
+.prose :global(h2),
+.prose :global(h3) {
+  font-family: var(--font-ui);
+  font-stretch: 100%;
+  line-height: 1.25;
+  margin: 1.4em 0 0.5em;
+}
+
+.prose :global(h1) {
+  font-size: var(--step-24);
+  font-weight: 700;
+}
+
+.prose :global(h2) {
+  font-size: var(--step-21);
+  font-weight: 680;
+}
+
+.prose :global(h3) {
+  font-size: var(--step-18);
+  font-weight: 660;
+}
+
+.prose > :global(:first-child) {
+  margin-top: 0;
+}
+
+.prose :global(ul),
+.prose :global(ol) {
+  margin: 0 0 0.9em;
+  padding-left: 1.3em;
+}
+
+.prose :global(li > p) {
+  margin: 0 0 0.3em;
+}
+
+.prose :global(blockquote) {
+  margin: 0 0 0.9em;
+  padding-left: 1em;
+  border-left: 2px solid color-mix(in srgb, var(--graphite) 22%, transparent);
+  font-style: italic;
+}
+
+.prose :global(hr) {
+  border: 0;
+  height: 1px;
+  margin: 1.6em 0;
+  background: var(--color-rule);
+}
+
+.prose :global(strong) {
+  font-weight: 650;
+}
+
+.prose :global(p.is-editor-empty:first-child::before) {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--pencil);
+  font-style: italic;
+  pointer-events: none;
+}

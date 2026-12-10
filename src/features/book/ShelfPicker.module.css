@@ -1,0 +1,73 @@
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.label {
+  width: 100%;
+  font-size: var(--step-14);
+  font-weight: 600;
+}
+
+/* A shelf you can put the book on: pressed means it's there. */
+.shelf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--pencil);
+  font-size: var(--step-14);
+  cursor: pointer;
+}
+
+.shelf svg {
+  display: none;
+  width: 12px;
+  height: 12px;
+}
+
+.shelf[aria-pressed='true'] {
+  border-color: var(--stamp-violet);
+  background: color-mix(in srgb, var(--stamp-violet) 8%, transparent);
+  color: var(--graphite);
+}
+
+.shelf[aria-pressed='true'] {
+  padding-left: var(--space-2);
+}
+
+.shelf[aria-pressed='true'] svg {
+  display: block;
+  color: var(--stamp-violet);
+}
+
+@media (hover: hover) {
+  .shelf:hover {
+    border-color: color-mix(in srgb, var(--graphite) 45%, transparent);
+  }
+}
+
+.add input {
+  width: 7.5rem;
+  height: var(--target-sm);
+  padding: 0 var(--space-1);
+  border: 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--graphite) 35%, transparent);
+  background: none;
+  font-size: var(--step-14);
+}
+
+.add input::placeholder {
+  color: var(--pencil);
+  opacity: 1;
+}
+
+.add input:focus-visible {
+  border-bottom-color: var(--stamp-violet);
+}

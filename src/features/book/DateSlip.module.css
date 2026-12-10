@@ -1,0 +1,83 @@
+/* A date-due slip: ruled card, pencil labels, violet stamps. */
+.slip {
+  max-width: 20rem;
+  padding: var(--space-3) var(--space-4) var(--space-1);
+  background: var(--slip);
+  border: 1px solid color-mix(in srgb, var(--graphite) 16%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.heading {
+  font-size: var(--step-14);
+  font-weight: 600;
+  font-stretch: 112%;
+  color: var(--graphite);
+  padding-bottom: var(--space-1);
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  align-items: center;
+  height: 44px;
+  border-top: 1px solid color-mix(in srgb, var(--stamp-violet) 16%, transparent);
+}
+
+.row dt {
+  color: var(--pencil);
+  font-size: var(--step-14);
+}
+
+.row dd {
+  position: relative;
+  margin: 0;
+}
+
+.stamp {
+  appearance: none;
+  min-height: var(--control-h);
+  padding: 0 var(--space-2);
+  margin-left: calc(var(--space-2) * -1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--stamp-violet);
+  font-size: var(--step-18);
+  font-weight: 640;
+  font-stretch: 75%;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  /* rubber-stamp ink: slightly uneven */
+  text-shadow: 0.4px 0 0 currentColor;
+  opacity: 0.92;
+}
+
+.stamp[data-empty] {
+  color: var(--pencil);
+  font-size: var(--step-14);
+  font-weight: 500;
+  font-stretch: 100%;
+  letter-spacing: 0;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.25em;
+  text-shadow: none;
+}
+
+.stamp:hover {
+  background: color-mix(in srgb, var(--stamp-violet) 7%, transparent);
+}
+
+/* The native picker, kept off-screen; showPicker() opens it. */
+.picker {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}

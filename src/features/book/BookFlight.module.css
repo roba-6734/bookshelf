@@ -1,0 +1,107 @@
+.book {
+  position: absolute;
+  z-index: 3;
+  transform-style: preserve-3d;
+  /* rotate and scale about the middle of the spine face */
+  transform-origin: 0 50% calc(var(--t) / -2);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* The page block under the front board; it becomes the right-hand page. */
+.pages {
+  position: absolute;
+  inset: 0;
+  background: var(--wove);
+  transform: translateZ(-1px);
+  box-shadow: inset 14px 0 18px -14px rgb(0 0 0 / 0.28);
+}
+
+/* Left face of the box, spanning the book's depth. */
+.spine {
+  position: absolute;
+  top: 0;
+  left: calc(var(--t) * -1);
+  width: var(--t);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3% 0 2%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  backface-visibility: hidden;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent 28%, transparent 68%, rgb(0 0 0 / 0.22)),
+    var(--board);
+  color: var(--board-fg);
+  font-family: var(--font-ui);
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+.spineTitle,
+.spineAuthor {
+  writing-mode: vertical-rl;
+  overflow: hidden;
+}
+
+.spineTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 620;
+}
+
+.spineAuthor {
+  font-weight: 480;
+}
+
+/* The front board: hinged on its left edge. */
+.board {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.front,
+.inside {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.front {
+  background: var(--board);
+  border-radius: 0 3px 3px 0;
+  overflow: hidden;
+  box-shadow: inset 6px 0 6px -4px rgb(0 0 0 / 0.35);
+}
+
+.front img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Inside of the board: paper pasted down, becoming the left-hand page. */
+.inside {
+  transform: rotateY(180deg);
+  background: var(--wove);
+  box-shadow: inset -14px 0 18px -14px rgb(0 0 0 / 0.28);
+}
+
+.cloth {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 14%;
+  font-weight: 640;
+  font-stretch: 87.5%;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}

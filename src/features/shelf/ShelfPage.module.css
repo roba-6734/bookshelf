@@ -1,0 +1,60 @@
+.page {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--space-5) var(--space-6) var(--space-7);
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.emptyShelf {
+  margin-bottom: var(--space-3);
+  color: var(--graphite);
+}
+
+.status {
+  color: var(--pencil);
+  font-size: var(--step-14);
+}
+
+/* Inline, but with a full-size hit area */
+.textButton {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-block: -12px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--stamp-violet);
+  font-weight: 560;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+  .header {
+    margin-bottom: var(--space-4);
+  }
+}

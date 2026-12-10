@@ -1,0 +1,187 @@
+[
+  {
+    "title": "The Moonstone",
+    "author": "Wilkie Collins",
+    "year": 1800,
+    "pageCount": 446,
+    "openLibraryKey": "/works/OL176092W",
+    "cover": "/seed/the-moonstone.jpg",
+    "dateStarted": "2026-10-03",
+    "dateFinished": "2026-10-21",
+    "rating": 4,
+    "tags": [
+      "mystery",
+      "victorian"
+    ]
+  },
+  {
+    "title": "Middlemarch",
+    "author": "George Eliot",
+    "year": 1800,
+    "pageCount": 783,
+    "openLibraryKey": "/works/OL20867W",
+    "cover": "/seed/middlemarch.jpg",
+    "dateStarted": "2026-07-02",
+    "dateFinished": "2026-09-14",
+    "rating": 5,
+    "tags": [
+      "victorian"
+    ]
+  },
+  {
+    "title": "Moby Dick",
+    "author": "Herman Melville",
+    "year": 1851,
+    "pageCount": 452,
+    "openLibraryKey": "/works/OL102749W",
+    "cover": "/seed/moby-dick.jpg",
+    "dateStarted": "2026-04-11",
+    "dateFinished": "2026-06-20",
+    "rating": 4,
+    "tags": [
+      "sea"
+    ]
+  },
+  {
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "year": 1813,
+    "pageCount": 351,
+    "openLibraryKey": "/works/OL66554W",
+    "cover": "/seed/pride-and-prejudice.jpg",
+    "dateStarted": "2026-03-01",
+    "dateFinished": "2026-03-19",
+    "rating": 5,
+    "tags": [
+      "re-read"
+    ]
+  },
+  {
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "year": 1818,
+    "pageCount": 240,
+    "openLibraryKey": "/works/OL450063W",
+    "cover": "/seed/frankenstein.jpg",
+    "dateStarted": "2026-02-08",
+    "dateFinished": "2026-02-20",
+    "rating": 4,
+    "tags": [
+      "gothic"
+    ]
+  },
+  {
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "year": 1897,
+    "pageCount": 384,
+    "openLibraryKey": "/works/OL85892W",
+    "cover": "/seed/dracula.jpg",
+    "dateStarted": "2026-01-10",
+    "dateFinished": "2026-02-01",
+    "rating": 3,
+    "tags": [
+      "gothic",
+      "victorian"
+    ]
+  },
+  {
+    "title": "Wuthering Heights",
+    "author": "Emily Brontë",
+    "year": 1846,
+    "pageCount": 318,
+    "openLibraryKey": "/works/OL21177W",
+    "cover": "/seed/wuthering-heights.jpg",
+    "dateStarted": "2025-11-20",
+    "dateFinished": "2025-12-12",
+    "rating": 4,
+    "tags": [
+      "gothic"
+    ]
+  },
+  {
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "year": 1847,
+    "pageCount": 480,
+    "openLibraryKey": "/works/OL1095427W",
+    "cover": "/seed/jane-eyre.jpg",
+    "dateStarted": "2025-10-02",
+    "dateFinished": "2025-11-01",
+    "rating": 5,
+    "tags": [
+      "victorian"
+    ]
+  },
+  {
+    "title": "The Odyssey",
+    "author": "Homer",
+    "year": 1488,
+    "pageCount": 374,
+    "openLibraryKey": "/works/OL61982W",
+    "cover": "/seed/the-odyssey.jpg",
+    "dateStarted": "2025-08-14",
+    "dateFinished": "2025-09-22",
+    "rating": 4,
+    "tags": [
+      "epic",
+      "sea"
+    ]
+  },
+  {
+    "title": "The Picture of Dorian Gray",
+    "author": "Oscar Wilde",
+    "year": 1890,
+    "pageCount": 246,
+    "openLibraryKey": "/works/OL8193416W",
+    "cover": "/seed/the-picture-of-dorian-gray.jpg",
+    "dateStarted": "2025-07-01",
+    "dateFinished": "2025-07-09",
+    "rating": 4,
+    "tags": [
+      "gothic"
+    ]
+  },
+  {
+    "title": "Heart of Darkness",
+    "author": "Joseph Conrad",
+    "year": 1899,
+    "pageCount": 136,
+    "openLibraryKey": "/works/OL38663W",
+    "cover": "/seed/heart-of-darkness.jpg",
+    "dateStarted": "2025-06-03",
+    "dateFinished": "2025-06-07",
+    "rating": 3,
+    "tags": [
+      "sea"
+    ]
+  },
+  {
+    "title": "Little Women",
+    "author": "Louisa May Alcott",
+    "year": 1848,
+    "pageCount": 422,
+    "openLibraryKey": "/works/OL29983W",
+    "cover": "/seed/little-women.jpg",
+    "dateStarted": "2025-04-12",
+    "dateFinished": "2025-05-18",
+    "rating": 4,
+    "tags": [
+      "re-read"
+    ]
+  },
+  {
+    "title": "The Count of Monte Cristo",
+    "author": "Alexandre Dumas",
+    "year": 1830,
+    "pageCount": 599,
+    "openLibraryKey": "/works/OL36287W",
+    "cover": "/seed/the-count-of-monte-cristo.jpg",
+    "dateStarted": "2025-01-05",
+    "dateFinished": "2025-03-30",
+    "rating": 5,
+    "tags": [
+      "adventure"
+    ]
+  }
+]

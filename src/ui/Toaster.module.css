@@ -1,0 +1,57 @@
+.region {
+  position: fixed;
+  inset: auto 0 max(var(--space-5), env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--space-4);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 32rem;
+  min-height: 48px;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--graphite);
+  color: var(--wove);
+  box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.45);
+  pointer-events: auto;
+}
+
+.toast > span {
+  padding-block: var(--space-1);
+}
+
+.toast:not(:has(.action)) {
+  padding-right: var(--space-4);
+}
+
+/* Lamp glow on graphite: 12:1 */
+.action {
+  appearance: none;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--lamp);
+  font-weight: 640;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) {
+  .action:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+}
