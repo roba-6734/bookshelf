@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useMatch, useNavigate } from 'react-router';
 import { useArrival } from '../add/arrivalStore';
 import { useOffShelfId } from '../book/openBookStore';
-import { useBooks, useShelves } from '../../data/hooks';
+import { useBooks, useShelves, useWritings } from '../../data/hooks';
 import { library } from '../../data/library';
 import { isUserShelf } from '../../data/shelves';
 import { isStatus, STATUSES, STATUS_LABELS, statusOf } from '../../data/status';
@@ -10,7 +10,7 @@ import type { ReadingStatus } from '../../data/types';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/toast';
 import { useMediaQuery } from '../../ui/useMediaQuery';
-import { matchesQuery } from '../../lib/search';
+import { matchesQuery, searchWritings, type WritingHit } from '../../lib/search';
 import { place, sameOrder, stepAnchor, type Anchor } from '../../lib/arrange';
 import { sortBooks } from '../../lib/sort';
 import { EmptyShelf, Shelf } from './Shelf';
@@ -91,9 +91,19 @@ export function ShelfPage() {
     });
     return () => cancelAnimationFrame(raf);
   }, [arrivedId]);
+  // Search finds books by title and author, and by what you wrote about them.
+  const writings = useWritings(!!query.trim());
+  const writingHits = useMemo(() => {
+    if (!query.trim() || !writings) return [];
+    const shown = new Set(sorted.map((b) => b.id));
+    return searchWritings(query, writings.notes, writings.quotes).filter((h) => shown.has(h.bookId));
+  }, [query, writings, sorted]);
   const matches = useMemo(
-    () => (query.trim() ? new Set(sorted.filter((b) => matchesQuery(b, query)).map((b) => b.id)) : undefined),
-    [sorted, query],
+    () =>
+      query.trim()
+        ? new Set([...sorted.filter((b) => matchesQuery(b, query)).map((b) => b.id), ...writingHits.map((h) => h.bookId)])
+        : undefined,
+    [sorted, query, writingHits],
   );
   // In your own order a move changes no key above, so the order itself is part of it.
   const layoutKey = `${sort}|${shelf?.id ?? status ?? ''}|${sorted.length}${
@@ -185,7 +195,9 @@ export function ShelfPage() {
                     </button>
                   </>
                 ) : (
-                  `${matches.size} of ${plural(sorted.length)} match`
+                  `${matches.size} of ${plural(sorted.length)} match${
+                    writingHits.length ? `, ${writingHits.length} by your notes or quotes` : ''
+                  }.`
                 )}
                 {sort === 'mine' && !matches && !shelf && !(status && sorted.length > 0) && (
                   <span className={styles.hint}>
@@ -211,6 +223,13 @@ export function ShelfPage() {
               onOpen={openBook}
               arrange={arrange}
             />
+            {writingHits.length > 0 && (
+              <WritingResults
+                hits={writingHits}
+                titleOf={(id) => books?.find((b) => b.id === id)?.title ?? ''}
+                onOpen={openBook}
+              />
+            )}
           </>
         )}
       </main>
@@ -234,5 +253,41 @@ export function ShelfPage() {
         {announce}
       </p>
     </div>
+  );
+}
+
+/** Where the search turned up in your notes and quotes; each opens its book. */
+function WritingResults({
+  hits,
+  titleOf,
+  onOpen,
+}: {
+  hits: WritingHit[];
+  titleOf: (id: string) => string;
+  onOpen: (id: string) => void;
+}) {
+  return (
+    <section className={styles.found} aria-labelledby="found-heading">
+      <h2 id="found-heading" className={styles.foundHeading}>
+        In your notes and quotes
+      </h2>
+      <ul className={styles.foundList}>
+        {hits.map((h) => (
+          <li key={h.bookId}>
+            <button type="button" className={styles.foundItem} onClick={() => onOpen(h.bookId)}>
+              <span className={styles.foundTitle}>
+                <cite>{titleOf(h.bookId)}</cite>
+                <span className={styles.foundKind}>
+                  {h.kind === 'quote' ? (h.page ? `Quote, p. ${h.page}` : 'Quote') : 'Note'}
+                </span>
+              </span>
+              <span className={styles.foundText} data-kind={h.kind}>
+                {h.parts.map((p, i) => (p.match ? <mark key={i}>{p.text}</mark> : <span key={i}>{p.text}</span>))}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

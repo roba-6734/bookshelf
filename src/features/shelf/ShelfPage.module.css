@@ -121,3 +121,83 @@
     margin-bottom: var(--space-4);
   }
 }
+
+/* Search results from your notes and quotes, under the shelf */
+.found {
+  margin-top: var(--space-6);
+  max-width: 46rem;
+}
+
+.foundHeading {
+  margin-bottom: var(--space-2);
+  color: var(--room-ink-muted);
+  font-size: var(--step-14);
+  font-weight: 540;
+}
+
+.foundList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foundItem {
+  appearance: none;
+  display: grid;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-3) var(--space-2);
+  margin: 0 calc(-1 * var(--space-2));
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--room-ink) 10%, transparent);
+  border-radius: 4px;
+  background: none;
+  color: var(--room-ink);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .foundItem:hover {
+    background: color-mix(in srgb, var(--room-ink) 6%, transparent);
+  }
+}
+
+.foundTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.foundTitle cite {
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--step-18);
+}
+
+.foundKind {
+  color: var(--room-ink-muted);
+  font-size: var(--step-14);
+}
+
+.foundText {
+  color: var(--room-ink-muted);
+  font-family: var(--font-text);
+  line-height: 1.5;
+}
+
+.foundText[data-kind='quote'] {
+  font-style: italic;
+}
+
+.foundText mark {
+  background: none;
+  color: var(--room-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--lamp);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}

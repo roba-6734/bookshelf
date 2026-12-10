@@ -46,7 +46,7 @@ export function ShelfToolbar({ query, onQuery, onAdd, showSearch, bookCount }: T
       {showSearch && (
         <div className={styles.controls} role="search">
           <label className={styles.search}>
-            <span className="visually-hidden">Search title or author</span>
+            <span className="visually-hidden">Search books, notes and quotes</span>
             <svg className={styles.searchIcon} viewBox="0 0 16 16" aria-hidden="true">
               <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
               <path d="M10.4 10.4 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
@@ -55,7 +55,7 @@ export function ShelfToolbar({ query, onQuery, onAdd, showSearch, bookCount }: T
               ref={search}
               type="search"
               value={query}
-              placeholder="Search title or author"
+              placeholder="Search books, notes and quotes"
               autoComplete="off"
               spellCheck={false}
               onChange={(e) => onQuery(e.target.value)}

@@ -25,6 +25,11 @@ export function useNote(bookId: string): Note | null | undefined {
   return useLiveQuery(async () => (await library.getNote(bookId)) ?? null, [bookId]);
 }
 
+/** Every note and quote, kept current; only read while searching. */
+export function useWritings(active: boolean): { notes: Note[]; quotes: Quote[] } | undefined {
+  return useLiveQuery(() => (active ? library.listWritings() : undefined), [active]);
+}
+
 export function useQuotes(bookId: string): Quote[] | undefined {
   return useLiveQuery(() => library.listQuotes(bookId), [bookId]);
 }

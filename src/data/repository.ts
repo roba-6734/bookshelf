@@ -20,6 +20,8 @@ export interface LibraryRepository {
   saveNote(bookId: string, markdown: string): Promise<void>;
 
   listQuotes(bookId: string): Promise<Quote[]>;
+  /** Every note and quote, for searching what you wrote. */
+  listWritings(): Promise<{ notes: Note[]; quotes: Quote[] }>;
   putQuote(quote: Quote): Promise<void>;
   deleteQuote(id: string): Promise<void>;
 

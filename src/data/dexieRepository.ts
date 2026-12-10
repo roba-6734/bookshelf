@@ -108,6 +108,11 @@ export class DexieLibraryRepository implements LibraryRepository {
     });
   }
 
+  async listWritings() {
+    const [notes, quotes] = await Promise.all([this.db.notes.toArray(), this.db.quotes.toArray()]);
+    return { notes, quotes };
+  }
+
   getNote(bookId: string) {
     return this.db.notes.get(bookId);
   }
