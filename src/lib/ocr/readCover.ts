@@ -9,15 +9,16 @@ import { mergePasses, type OcrWord } from './query';
 type TesseractWorker = import('tesseract.js').Worker;
 let workerPromise: Promise<TesseractWorker> | null = null;
 
-const abs = (path: string) => new URL(path, window.location.origin).href;
+// The app may be served under a sub-path (BASE_URL), e.g. /bookshelf/ on GitHub Pages.
+const abs = (path: string) => new URL(import.meta.env.BASE_URL + path, window.location.origin).href;
 
 function getWorker(): Promise<TesseractWorker> {
   workerPromise ??= (async () => {
     const { createWorker, OEM, PSM } = await import('tesseract.js');
     const worker = await createWorker('eng', OEM.LSTM_ONLY, {
-      workerPath: abs('/ocr/worker.min.js'),
-      corePath: abs('/ocr/'),
-      langPath: abs('/ocr'),
+      workerPath: abs('ocr/worker.min.js'),
+      corePath: abs('ocr/'),
+      langPath: abs('ocr'),
       gzip: false,
       logger: (m: { status: string; progress: number }) => {
         if (m.status === 'recognizing text') progressListener?.(m.progress);
