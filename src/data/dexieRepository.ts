@@ -2,12 +2,37 @@ import Dexie, { type EntityTable } from 'dexie';
 import type { LibraryRepository } from './repository';
 import type { Book, BookBundle, Cover, LibrarySnapshot, Note, Quote, Shelf } from './types';
 
+/**
+ * How a cover is kept in IndexedDB: its bytes and type rather than a Blob.
+ * Safari's engine refuses to store Blobs in private windows ("Error preparing
+ * Blob/File data"), which left the whole app blank there. Covers saved as
+ * Blobs before this change still load (the `blob` field).
+ */
+interface StoredCover {
+  id: string;
+  width: number;
+  height: number;
+  bytes?: ArrayBuffer;
+  type?: string;
+  blob?: Blob;
+}
+
+async function toStored({ id, width, height, blob }: Cover): Promise<StoredCover> {
+  return { id, width, height, bytes: await blob.arrayBuffer(), type: blob.type };
+}
+
+function fromStored(s: StoredCover | undefined): Cover | undefined {
+  if (!s) return undefined;
+  const blob = s.blob ?? new Blob([s.bytes ?? new ArrayBuffer(0)], { type: s.type });
+  return { id: s.id, width: s.width, height: s.height, blob };
+}
+
 export class LibraryDB extends Dexie {
   books!: EntityTable<Book, 'id'>;
   notes!: EntityTable<Note, 'bookId'>;
   quotes!: EntityTable<Quote, 'id'>;
   shelves!: EntityTable<Shelf, 'id'>;
-  covers!: EntityTable<Cover, 'id'>;
+  covers!: EntityTable<StoredCover, 'id'>;
 
   constructor(name = 'my-library') {
     super(name);
@@ -58,12 +83,14 @@ export class DexieLibraryRepository implements LibraryRepository {
         db.quotes.where('bookId').equals(id).delete(),
         db.covers.delete(book.coverBlobId),
       ]);
-      return { book, note, quotes, cover };
+      return { book, note, quotes, cover: fromStored(cover) };
     });
   }
 
-  async restoreBook({ book, note, quotes, cover }: BookBundle) {
+  async restoreBook({ book, note, quotes, cover: original }: BookBundle) {
     const { db } = this;
+    // read the bytes first: awaiting anything but IndexedDB inside a transaction ends it
+    const cover = original && (await toStored(original));
     await db.transaction('rw', [db.books, db.notes, db.quotes, db.covers], async () => {
       if (cover) await db.covers.put(cover);
       if (note) await db.notes.put(note);
@@ -100,12 +127,12 @@ export class DexieLibraryRepository implements LibraryRepository {
     await this.db.shelves.put(shelf);
   }
 
-  getCover(id: string) {
-    return this.db.covers.get(id);
+  async getCover(id: string) {
+    return fromStored(await this.db.covers.get(id));
   }
 
   async putCover(cover: Cover) {
-    await this.db.covers.put(cover);
+    await this.db.covers.put(await toStored(cover));
   }
 
   /** Removes the shelf and takes it off every book that was on it. */
@@ -132,12 +159,13 @@ export class DexieLibraryRepository implements LibraryRepository {
         db.shelves.toArray(),
         db.covers.toArray(),
       ]);
-      return { books, notes, quotes, shelves, covers };
+      return { books, notes, quotes, shelves, covers: covers.map((c) => fromStored(c)!) };
     });
   }
 
-  async importAll({ books, notes, quotes, shelves, covers }: LibrarySnapshot) {
+  async importAll({ books, notes, quotes, shelves, covers: originals }: LibrarySnapshot) {
     const { db } = this;
+    const covers = await Promise.all(originals.map(toStored));
     await db.transaction('rw', [db.books, db.notes, db.quotes, db.shelves, db.covers], async () => {
       await db.covers.bulkPut(covers);
       await db.shelves.bulkPut(shelves);

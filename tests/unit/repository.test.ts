@@ -39,4 +39,20 @@ describe('DexieLibraryRepository', () => {
     expect(await repo.listQuotes('1')).toHaveLength(1);
     expect(await repo.getCover('cover-1')).toBeDefined();
   });
+
+  it('keeps a cover as bytes, never as a Blob, and gives the image back intact', async () => {
+    await repo.putCover({ id: 'c', blob: new Blob(['cover bytes'], { type: 'image/webp' }), width: 8, height: 12 });
+    const stored = await repo.db.covers.get('c');
+    expect(stored?.blob).toBeUndefined();
+    // (the test environment's ArrayBuffer comes from another realm, so no instanceof)
+    expect(Object.prototype.toString.call(stored?.bytes)).toBe('[object ArrayBuffer]');
+    const cover = await repo.getCover('c');
+    expect(cover?.blob.type).toBe('image/webp');
+    expect(await cover?.blob.text()).toBe('cover bytes');
+  });
+
+  it('still reads covers saved as Blobs before the change', async () => {
+    await repo.db.covers.put({ id: 'old', blob: new Blob(['old cover']), width: 8, height: 12 });
+    expect(await (await repo.getCover('old'))?.blob.text()).toBe('old cover');
+  });
 });
