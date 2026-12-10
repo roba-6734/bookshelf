@@ -5,6 +5,7 @@
  * image never leaves the device.
  */
 import { mergePasses, type OcrWord } from './query';
+import type { PageLine } from './pageText';
 
 type TesseractWorker = import('tesseract.js').Worker;
 let workerPromise: Promise<TesseractWorker> | null = null;
@@ -14,7 +15,7 @@ const abs = (path: string) => new URL(import.meta.env.BASE_URL + path, window.lo
 
 function getWorker(): Promise<TesseractWorker> {
   workerPromise ??= (async () => {
-    const { createWorker, OEM, PSM } = await import('tesseract.js');
+    const { createWorker, OEM } = await import('tesseract.js');
     const worker = await createWorker('eng', OEM.LSTM_ONLY, {
       workerPath: abs('ocr/worker.min.js'),
       corePath: abs('ocr/'),
@@ -24,8 +25,6 @@ function getWorker(): Promise<TesseractWorker> {
         if (m.status === 'recognizing text') progressListener?.(m.progress);
       },
     });
-    // Covers have scattered text in many sizes: find it wherever it is.
-    await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
     return worker;
   })().catch((e) => {
     workerPromise = null;
@@ -49,6 +48,9 @@ const PASSES = [450, 650, 900];
 
 export async function readCover(image: HTMLCanvasElement, onProgress?: (p: number) => void): Promise<OcrWord[]> {
   const worker = await getWorker();
+  // Covers have scattered text in many sizes: find it wherever it is.
+  const { PSM } = await import('tesseract.js');
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.SPARSE_TEXT });
   const passes: OcrWord[][] = [];
   for (const [i, edge] of PASSES.entries()) {
     progressListener = (p) => onProgress?.((i + p) / PASSES.length);
@@ -73,6 +75,31 @@ export async function readCover(image: HTMLCanvasElement, onProgress?: (p: numbe
   const merged = mergePasses(passes);
   if (import.meta.env.DEV) (window as unknown as { lastOcr: unknown }).lastOcr = merged; // for debugging
   return merged;
+}
+
+/**
+ * A photographed page: dense lines of small print, read once at a size where
+ * body text is comfortably legible to the engine, in reading order.
+ */
+const PAGE_EDGE = 1500; // ~1s on a laptop; body text reads cleanly from 1300 up
+
+export async function readPage(image: HTMLCanvasElement, onProgress?: (p: number) => void): Promise<PageLine[]> {
+  const worker = await getWorker();
+  const { PSM } = await import('tesseract.js');
+  await worker.setParameters({ tessedit_pageseg_mode: PSM.AUTO });
+  progressListener = onProgress;
+  try {
+    const { canvas, scale } = prepare(image, Math.min(PAGE_EDGE, Math.max(image.width, image.height)));
+    const { data } = await worker.recognize(canvas, {}, { blocks: true });
+    const lines: PageLine[] = [];
+    for (const block of data.blocks ?? [])
+      for (const para of block.paragraphs)
+        for (const line of para.lines)
+          lines.push({ text: line.text, y0: line.bbox.y0 / scale, y1: line.bbox.y1 / scale });
+    return lines;
+  } finally {
+    progressListener = undefined;
+  }
 }
 
 /** Grey, contrast stretched, scaled so the long edge is `edge` px. */

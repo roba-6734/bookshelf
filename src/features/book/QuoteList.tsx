@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQuotes } from '../../data/hooks';
 import { library } from '../../data/library';
+import { PagePhoto } from './PagePhoto';
 import styles from './QuoteList.module.css';
 
 /** Quotes are their own entries (text + page), shown as pulled quotes. */
@@ -75,6 +76,12 @@ function QuoteForm({ bookId, onDone }: { bookId: string; onDone: () => void }) {
   };
   return (
     <form className={styles.form} onSubmit={submit} onKeyDown={(e) => e.key === 'Escape' && (e.stopPropagation(), onDone())}>
+      <PagePhoto
+        onUse={(found, foundPage) => {
+          setText((t) => (t.trim() ? `${t.trim()} ${found}` : found));
+          if (foundPage) setPage(String(foundPage));
+        }}
+      />
       <label className={styles.field}>
         <span>Quote</span>
         <textarea autoFocus rows={3} value={text} onChange={(e) => setText(e.target.value)} />

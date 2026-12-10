@@ -1,0 +1,126 @@
+/* Reading a quote off a photographed page. Quiet, on the paper. */
+.pagePhoto {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.photoButton,
+.again {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border: 1px dashed var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--graphite);
+  font-weight: 540;
+  cursor: pointer;
+}
+
+.again {
+  border-style: solid;
+  padding-inline: var(--space-4);
+}
+
+.photoButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+.photoButton:disabled {
+  cursor: progress;
+  color: var(--pencil);
+}
+
+@media (hover: hover) {
+  .photoButton:hover:not(:disabled),
+  .again:hover {
+    background: color-mix(in srgb, var(--graphite) 5%, transparent);
+  }
+}
+
+.progress {
+  width: min(100%, 16rem);
+  height: 4px;
+  accent-color: var(--stamp-violet);
+}
+
+.message {
+  color: var(--pencil);
+  font-size: var(--step-14);
+}
+
+.picker {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.lines {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-1);
+  max-height: min(50vh, 24rem);
+  overflow-y: auto;
+  border: 1px solid var(--color-field-border);
+  border-radius: var(--radius-control);
+  background: var(--slip);
+}
+
+/* Each line is a toggle; chosen lines are marked like a pencil bracket in the margin. */
+.line {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 2px;
+  background: none;
+  color: var(--graphite);
+  font-family: var(--font-text);
+  font-size: var(--step-16);
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.line[aria-pressed='true'] {
+  border-left-color: var(--stamp-violet);
+  background: color-mix(in srgb, var(--stamp-violet) 9%, transparent);
+}
+
+@media (hover: hover) {
+  .line:hover:not([aria-pressed='true']) {
+    background: color-mix(in srgb, var(--graphite) 4%, transparent);
+  }
+}
+
+.pickActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.use {
+  appearance: none;
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--stamp-violet);
+  color: var(--wove);
+  font-weight: 560;
+  cursor: pointer;
+}
+
+.use:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
