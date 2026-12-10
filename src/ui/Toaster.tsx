@@ -34,6 +34,11 @@ export function Toaster() {
                 {t.action.label}
               </button>
             )}
+            {!Number.isFinite(t.duration) && (
+              <button type="button" className={styles.later} onClick={toast.dismiss}>
+                Later
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

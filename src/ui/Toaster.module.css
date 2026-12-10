@@ -31,9 +31,10 @@
 }
 
 /* Lamp glow on graphite: 12:1 */
-.action {
+.action,
+.later {
   appearance: none;
-  min-height: 40px;
+  min-height: var(--control-h);
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-control);
@@ -45,13 +46,22 @@
   cursor: pointer;
 }
 
-.action:focus-visible {
+.later {
+  margin-left: calc(var(--space-2) * -1);
+  color: rgb(255 255 255 / 0.78);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.action:focus-visible,
+.later:focus-visible {
   outline: 2px solid var(--lamp);
   outline-offset: 1px;
 }
 
 @media (hover: hover) {
-  .action:hover {
+  .action:hover,
+  .later:hover {
     background: rgb(255 255 255 / 0.08);
   }
 }

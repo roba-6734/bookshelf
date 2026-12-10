@@ -435,9 +435,18 @@ Built: export and import as one .zip, edit and delete with undo, multiple shelve
 - *Checked:* no horizontal scrolling at any width; Undo can be reached by Tab; dialogs start on the safe choice; Esc works in every layer (a dialog, then the edit form, then the book).
 
 **Not done:**
-- **PWA** (optional in the brief): installing and working offline needs a service worker. Doing that properly means `vite-plugin-pwa` (a heavier dependency, so your call) or a hand-written worker. It's left as a follow-up.
 - **Replacing a book's cover photo** after adding it.
 - **Merging styles:** the shelf and the book still have their own copies of the button and field styles alongside `ui/controls.module.css`.
 - **Bundle size:** the first load is 190 KB gzipped (fflate and the dialogs are in it); the backup code could be loaded on demand.
 
 **Not verified:** Safari and Firefox, a real phone (camera, the 30-second goal), iOS share and download behaviour for the exported zip, and a real screen reader.
+
+### PWA (2026-12-10, after Phase 5)
+
+Added with `vite-plugin-pwa` (approved). Production builds only; the dev server has no service worker.
+- **Installable:** manifest (name "My Library", short name "Library", standalone, Wove `#E3E5E1` background and theme), icons drawn from the favicon's three books (`scripts/make-icons.mjs` renders 192, 512, a maskable 512 with the drawing inside the safe zone, and a 180 apple-touch icon). Chrome reports no installability errors.
+- **Offline:** the app shell (about 2 MB: code, fonts, icons) is precached; every route falls back to `index.html`, so `/book/:id` opens offline. The library itself was always in IndexedDB.
+- **OCR offline:** the 17 MB engine isn't precached (too heavy for an install). It's cached the first time the add flow reaches the crop step, so from then on covers are read offline too. Open Library lookups stay network-only and are never cached; offline, the details form says so and manual entry works.
+- **Updates ask first:** `registerType: 'prompt'`. A waiting version shows "A new version is ready. Reload / Later", a toast that stays until answered, because a silent reload could cut off a note being typed. The app checks for a new version hourly while open. On first install a quiet toast says "My Library now works offline."
+- Verified on the production build (`vite preview`) at 390px: controlled by the worker, no installability errors, the offline toast, offline reload of the shelf and of a book's URL, OCR reading "FRANKENSTEIN" with the network off.
+- Not verified: installing on a real phone (Android Chrome, iOS Safari's "Add to Home Screen"), and the update prompt across two real deploys.
