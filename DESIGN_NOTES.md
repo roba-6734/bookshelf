@@ -577,3 +577,27 @@ The step indicator shows *Find → Details*, or *Find → Straighten → Details
 - **Considered:**
   - *Searching while you type:* it would send half-typed queries to Open Library, so search waits for the button or Enter.
   - *Google Books:* it has more covers, but it needs an API key for reliable use and would be a second outside service.
+
+### Search what you wrote, year shelves, spine photos, dressing the shelf (2026-12-11)
+
+**Search inside notes and quotes.** The shelf's search also looks in what you wrote. Every word must appear in the same note or quote; case, accents and Markdown marks don't matter.
+- *On the shelf:* books found that way stay lit.
+- *Under the shelf:* "In your notes and quotes" shows the book, whether it's a quote (with its page) or a note, and a short excerpt with the words underlined in lamp light. Each result opens its book.
+- *Cost:* notes are read only while a search is typed.
+- *Considered:* putting the results above the shelf. The shelf would jump with every letter typed.
+
+**Year shelves.** A tab for each year you finished books in, after the reading statuses (`?shelf=2026`). Each holds that year's finished books, works itself out from the finish dates, and links to its year page.
+
+**Spine photos.** "Photograph the spine" on the open book.
+- *Steps:* take the photo, frame it with the same four-corner tool (starting from a narrow band down the middle), then check it standing beside its cloth spine before keeping it.
+- *Upright:* a spine photographed lying down is turned upright the way English spines read, with "Turn it upside down" for the rare wrong guess.
+- *On the shelf:* the photo replaces the cloth and lettering, while the sheen and shadow stay, so it sits among cloth spines without looking pasted on. The photo's proportions set the thickness (14–64 px), and the 3D book on the open page wears it too.
+- *Storage:* it's kept like a cover (about 600 px tall), so backups, delete and undo carry it.
+
+**Dressing the shelf.** "Your shelf" in the footer.
+- *Wood:* walnut, oak or ebonised, set as variables on the shelf only. The year page's case stays walnut, keeping its checked contrast.
+- *Objects:* one for each end, from a plant, a candle, a mug of tea, a reading lamp, a brass bookend, a stack of books, or nothing. Objects with a side turn to suit their end: the lamp's light and the bookend's face towards the books, the mug's handle away.
+- *Storage:* kept in localStorage as a preference of this browser, not library data.
+- *Considered:* dragging objects around in an edit mode, as Novely does. Two ends covers most of the charm without a second drag system on the shelf.
+
+**Fixed along the way:** Esc pressed while a book was still flying open was lost, because focus only moves into the book once it lands. While opening, the book now also listens on the window. The year test caught it, failing only when the machine was busy.
