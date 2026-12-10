@@ -209,6 +209,20 @@ export function OpenBook({ bookId, phase, animateFromShelf, onOpened, onClosed, 
     onClosed();
   }
 
+  // While the book is still flying open, focus hasn't reached it yet: an Esc
+  // pressed then (anywhere) still closes it. Once open, the book's own handler
+  // below takes over, so forms inside it can claim Esc first.
+  useEffect(() => {
+    if (phase !== 'opening') return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return;
+      e.preventDefault();
+      requestClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [phase, requestClose]);
+
   // Keyboard: Esc closes; Tab stays inside the book.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {
