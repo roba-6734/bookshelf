@@ -534,3 +534,25 @@ It shows at most once a week, never over another message, and never while a book
 - *Clean-up:* *Use 3 lines* joins them and mends words hyphenated at line breaks. A page number standing alone in the top or bottom margin fills in the page.
 - *Limit:* a single-digit page number is often missed by the engine, so you type it.
 - *Considered:* choosing text by dragging across words. It's fiddly with a thumb and hard to make accessible, whereas toggling lines works with touch, mouse and keyboard alike.
+
+### Your year, your own order, sound for reading (2026-12-10)
+
+**Your year in books** (`/year/:year`, from "Your 2026" beside the sort control).
+- *What it shows:* the year set large in Literata; the books you finished in a small walnut case, one bay per month; a short ledger of what stood out (favourite, longest, shortest, most-read author, busiest month); and the latest quote you saved from those books.
+- *Honest numbers:* it counts only books marked Read with a finish date that year, and it says how many had no page count rather than guessing. A highlight that would say nothing (a "busiest month" with one book) is left out.
+- *Moving around:* a book opened from the year closes back to it, with focus on its spine. Esc returns to the shelf; the arrows step between years.
+- *Considered:* a chart of books per month. The case with real spines says the same thing, and it looks like your shelf, not a dashboard.
+
+**Your order.** A sort option for arranging the shelf by hand.
+- *Pointer:* drag a book with the mouse. On a phone, press and hold, then drag, so a swipe still scrolls. The book comes into your hand, its place goes faint, a line of lamp light marks where it will go, and the others make room with the re-sort lift. Esc puts it back.
+- *Keyboard:* Alt + Left/Right moves the focused book, and the new place is announced.
+- *Filtered views:* on a tab, shelf or search, a move goes next to the visible neighbour and applies to the whole library's order.
+- *Storage:* `Book.shelfOrder`, written in one transaction by `arrangeBooks()`. Arranging isn't an edit, so it doesn't change `updatedAt` or trigger the backup reminder. Books not yet placed stand first, newest first, so a new book is easy to find.
+- *Considered:* motion's `Reorder` component. It handles one axis only, and the shelf wraps into rows.
+
+**Sound for reading.** Rain or a fireplace, from the footer.
+- *How it's made:* generated with Web Audio from shaped noise, so there's nothing to download or license. Rain is pink-noise hiss, a light low wash and scattered drops; the fire is a slowly breathing low roar with crackles and the odd pop.
+- *Behaviour:* nothing plays until pressed; it fades in and out, and keeps playing while a book is open.
+- *Considered:* recorded loops. They sound richer, but they'd add megabytes to an offline app and need licences.
+
+**The wall.** Chromium doesn't stitch SVG noise tiles, so the plaster showed a seam every 500px. The noise is now a 32 KB image made from periodic waves, which joins at its edges by construction.
