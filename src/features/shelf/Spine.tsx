@@ -1,6 +1,7 @@
 import { animate, motion } from 'motion/react';
+import { statusOf } from '../../data/status';
 import { memo, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
-import type { Book } from '../../data/types';
+import type { Book, ReadingStatus } from '../../data/types';
 import type { SpineLayout } from './spineLayout';
 import { arrivalStore } from '../add/arrivalStore';
 import styles from './Spine.module.css';
@@ -81,6 +82,7 @@ export const Spine = memo(function Spine({
     '--spine-d': `${Math.round(layout.height * (book.coverAspect ?? 0.66))}px`,
   } as CSSProperties;
 
+  const status = statusOf(book);
   return (
     <motion.li
       className={styles.slot}
@@ -103,6 +105,7 @@ export const Spine = memo(function Spine({
             flattens 3D children, so the top edge is the button's sibling. */}
         <div className={styles.book} data-part="book">
           <span className={styles.head} data-part="head" aria-hidden="true" />
+          {status === 'reading' && <span className={styles.bookmark} aria-hidden="true" />}
           <button
             ref={buttonRef}
             type="button"
@@ -110,7 +113,7 @@ export const Spine = memo(function Spine({
             data-dimmed={dimmed || undefined}
             data-away={away || undefined}
             tabIndex={tabbable ? 0 : -1}
-            aria-label={`${book.title} by ${book.author}${dimmed ? ', not a match' : ''}`}
+            aria-label={`${book.title} by ${book.author}${STATUS_SUFFIX[status]}${dimmed ? ', not a match' : ''}`}
             onClick={() => onOpen(book.id)}
             onFocus={() => onFocus(book.id)}
             data-spine
@@ -125,6 +128,9 @@ export const Spine = memo(function Spine({
 });
 
 /** The title and surname on a spine, as fitted by layoutSpine. */
+/** Read is the default, so only the other two are spoken. */
+const STATUS_SUFFIX: Record<ReadingStatus, string> = { read: '', reading: ', reading', 'to-read': ', to read' };
+
 export function SpineLettering({ layout }: { layout: SpineLayout }) {
   const { title, author } = layout;
   return (

@@ -1,7 +1,7 @@
 import { processCover } from '../lib/coverPipeline';
 import { library } from './library';
 import { DEFAULT_SHELF } from './shelves';
-import type { Book, Rating, Shelf } from './types';
+import type { Book, Rating, ReadingStatus, Shelf } from './types';
 
 interface SeedBook {
   title: string;
@@ -20,6 +20,11 @@ interface SeedBook {
 const FAVOURITES: Shelf = { id: 'shelf-favourites', name: 'Favourites', order: 1 };
 const REREAD: Shelf = { id: 'shelf-reread', name: 'To re-read', order: 2 };
 const REREAD_TITLES = new Set(['Middlemarch', 'The Odyssey', 'Moby Dick']);
+// One book on the go and one waiting, so the reading statuses have something to show.
+const STATUS_BY_TITLE: Record<string, ReadingStatus> = {
+  'The Count of Monte Cristo': 'reading',
+  'Little Women': 'to-read',
+};
 
 /**
  * Loads the sample classics from /public/seed. Covers go through the same
@@ -55,9 +60,10 @@ export async function seedLibrary(): Promise<number> {
           ...(s.rating === 5 ? [FAVOURITES.id] : []),
           ...(REREAD_TITLES.has(s.title) ? [REREAD.id] : []),
         ],
-        dateStarted: s.dateStarted,
-        dateFinished: s.dateFinished,
-        rating: s.rating,
+        status: STATUS_BY_TITLE[s.title],
+        dateStarted: STATUS_BY_TITLE[s.title] === 'to-read' ? undefined : s.dateStarted,
+        dateFinished: STATUS_BY_TITLE[s.title] ? undefined : s.dateFinished,
+        rating: STATUS_BY_TITLE[s.title] ? undefined : s.rating,
         tags: s.tags,
         createdAt: stamp,
         updatedAt: stamp,

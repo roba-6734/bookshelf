@@ -1,5 +1,8 @@
 export type Rating = 1 | 2 | 3 | 4 | 5;
 
+/** Where a book stands with you. Books saved before statuses existed count as read. */
+export type ReadingStatus = 'to-read' | 'reading' | 'read';
+
 export interface Book {
   id: string;
   title: string;
@@ -16,6 +19,8 @@ export interface Book {
   spineColor: string;
   spineTextColor: string;
   shelfIds: string[];
+  /** Absent means read (see statusOf). Added to the brief's model. */
+  status?: ReadingStatus;
   dateStarted?: string;
   dateFinished?: string;
   rating?: Rating;

@@ -1,0 +1,46 @@
+/* A row of three choices on the page, like a stamp with three settings. */
+.picker {
+  display: inline-flex;
+  align-self: flex-start;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--color-field-border);
+  border-radius: 999px;
+  background: var(--slip);
+}
+
+.option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  color: var(--pencil);
+  font-size: var(--step-14);
+  font-weight: 540;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option:has(input:checked) {
+  background: var(--stamp-violet);
+  color: var(--wove);
+}
+
+.option:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .option:hover:not(:has(input:checked)) {
+    color: var(--graphite);
+  }
+}

@@ -52,6 +52,7 @@ export function noteMarkdown(book: Book, note: Note | undefined, quotes: Quote[]
     ['author', book.author],
     ['year', book.year],
     ['pages', book.pageCount],
+    ['status', book.status],
     ['started', book.dateStarted],
     ['finished', book.dateFinished],
     ['rating', book.rating],

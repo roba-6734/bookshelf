@@ -197,6 +197,10 @@
       0 10px 28px -8px rgb(0 0 0 / 0.75),
       0 0 0 1px rgb(0 0 0 / 0.2);
   }
+  /* more tabs than fit: fade the edge so it's clear they scroll */
+  .tabs {
+    mask-image: linear-gradient(to right, black calc(100% - 28px), transparent);
+  }
   /* an empty shelf has its own single action */
   .bar[data-empty] .add {
     display: none;

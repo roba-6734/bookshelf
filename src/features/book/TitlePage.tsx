@@ -7,6 +7,8 @@ import { DateSlip } from './DateSlip';
 import { EditDetails } from './EditDetails';
 import { ShelfPicker } from './ShelfPicker';
 import { Rating } from './Rating';
+import { StatusPicker } from './StatusPicker';
+import { statusChanges, statusOf } from '../../data/status';
 import { Tags } from './Tags';
 import styles from './TitlePage.module.css';
 
@@ -51,6 +53,7 @@ export function TitlePage({ book, coverUrl, titleId, headingRef, settled, onDele
         {editing && <EditDetails book={book} onDone={stopEditing} />}
       </div>
 
+      <StatusPicker value={statusOf(book)} onChange={(status) => update(statusChanges(book, status))} />
       <Rating value={book.rating} onChange={(rating) => update({ rating })} />
       <DateSlip
         started={book.dateStarted}

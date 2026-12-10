@@ -90,17 +90,17 @@ export function SortControl({ sort, onSort }: { sort: SortKey; onSort: (s: SortK
   );
 }
 
-/** The shelves as tabs, like the labels along a real bookcase. */
+/** Reading statuses and shelves as tabs, like the labels along a real bookcase. */
 export function ShelfTabs({
-  shelves,
+  tabs: rest,
   value,
   onChange,
 }: {
-  shelves: { id: string; name: string }[];
+  tabs: { id: string; name: string }[];
   value: string;
   onChange: (id: string) => void;
 }) {
-  const tabs = [{ id: '', name: 'All books' }, ...shelves];
+  const tabs = [{ id: '', name: 'All books' }, ...rest];
   return (
     <nav className={styles.tabs} aria-label="Shelves">
       {tabs.map((t) => (

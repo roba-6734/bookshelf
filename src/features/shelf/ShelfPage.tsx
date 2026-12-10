@@ -5,6 +5,8 @@ import { useOffShelfId } from '../book/openBookStore';
 import { useBooks, useShelves } from '../../data/hooks';
 import { library } from '../../data/library';
 import { isUserShelf } from '../../data/shelves';
+import { isStatus, STATUSES, STATUS_LABELS, statusOf } from '../../data/status';
+import type { ReadingStatus } from '../../data/types';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/toast';
 import { matchesQuery } from '../../lib/search';
@@ -18,6 +20,18 @@ import styles from './ShelfPage.module.css';
 
 const plural = (n: number) => (n === 1 ? '1 book' : `${n} books`);
 
+const STATUS_COUNT: Record<ReadingStatus, (n: number) => string> = {
+  read: (n) => `${plural(n)} read.`,
+  reading: (n) => `${plural(n)} you’re reading.`,
+  'to-read': (n) => `${plural(n)} to read.`,
+};
+
+const STATUS_EMPTY: Record<ReadingStatus, string> = {
+  read: 'No finished books yet. When you finish one, open it and set it to Read.',
+  reading: 'Nothing on the go. Open a book and set it to Reading.',
+  'to-read': 'No books waiting. Add a book and choose To read.',
+};
+
 export function ShelfPage() {
   const books = useBooks();
   const navigate = useNavigate();
@@ -25,6 +39,13 @@ export function ShelfPage() {
   const userShelves = (useShelves() ?? []).filter(isUserShelf);
   // An unknown ?shelf= (deleted, or a stale link) shows everything.
   const shelf = userShelves.find((s) => s.id === shelfParam);
+  // ?shelf=read|reading|to-read filters by reading status instead
+  const status = isStatus(shelfParam) ? shelfParam : undefined;
+  const tabs = useMemo(
+    () => [...STATUSES.map((s) => ({ id: s, name: STATUS_LABELS[s] })), ...userShelves],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userShelves.map((s) => s.id + s.name).join()],
+  );
   const [removing, setRemoving] = useState(false);
 
   const arrival = useArrival();
@@ -34,11 +55,16 @@ export function ShelfPage() {
     () =>
       books
         ? sortBooks(
-            books.filter((b) => b.id !== waiting && (!shelf || b.shelfIds.includes(shelf.id))),
+            books.filter(
+              (b) =>
+                b.id !== waiting &&
+                (!shelf || b.shelfIds.includes(shelf.id)) &&
+                (!status || statusOf(b) === status),
+            ),
             sort,
           )
         : [],
-    [books, sort, waiting, shelf],
+    [books, sort, waiting, shelf, status],
   );
   const arrived = arrival?.ready ? books?.find((b) => b.id === arrival.id) : undefined;
 
@@ -67,7 +93,7 @@ export function ShelfPage() {
     () => (query.trim() ? new Set(sorted.filter((b) => matchesQuery(b, query)).map((b) => b.id)) : undefined),
     [sorted, query],
   );
-  const layoutKey = `${sort}|${shelf?.id ?? ''}|${sorted.length}`;
+  const layoutKey = `${sort}|${shelf?.id ?? status ?? ''}|${sorted.length}`;
   const { search } = useLocation();
   const offShelf = useOffShelfId();
   // Keep ?sort and ?q in the book's URL, so the shelf behind doesn't re-sort.
@@ -97,11 +123,7 @@ export function ShelfPage() {
         ) : (
           <>
             <div className={styles.tabsRow}>
-              {userShelves.length > 0 ? (
-                <ShelfTabs shelves={userShelves} value={shelf?.id ?? ''} onChange={setShelf} />
-              ) : (
-                <span />
-              )}
+              <ShelfTabs tabs={tabs} value={shelf?.id ?? status ?? ''} onChange={setShelf} />
               <SortControl sort={sort} onSort={setSort} />
             </div>
             <div className={styles.statusRow}>
@@ -114,6 +136,8 @@ export function ShelfPage() {
                         Remove this shelf
                       </button>
                     </>
+                  ) : status && sorted.length > 0 ? (
+                    STATUS_COUNT[status](sorted.length)
                   ) : null
                 ) : matches.size === 0 ? (
                   <>
@@ -127,6 +151,7 @@ export function ShelfPage() {
                 )}
               </p>
             </div>
+            {status && sorted.length === 0 && <p className={styles.emptyShelf}>{STATUS_EMPTY[status]}</p>}
             {shelf && sorted.length === 0 && (
               <p className={styles.emptyShelf}>
                 No books on {shelf.name} yet. Open a book and tick {shelf.name} under Shelves.

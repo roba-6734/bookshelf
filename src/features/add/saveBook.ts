@@ -1,6 +1,6 @@
 import { library } from '../../data/library';
 import { DEFAULT_SHELF } from '../../data/shelves';
-import type { Book } from '../../data/types';
+import type { Book, ReadingStatus } from '../../data/types';
 import { processCover } from '../../lib/coverPipeline';
 import { clothFor } from '../../lib/spine/clothColor';
 
@@ -10,6 +10,7 @@ export interface NewBookDetails {
   year?: number;
   pageCount?: number;
   openLibraryKey?: string;
+  status?: ReadingStatus;
   dateStarted?: string;
   dateFinished?: string;
 }

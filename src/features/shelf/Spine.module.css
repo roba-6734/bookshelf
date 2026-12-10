@@ -228,3 +228,18 @@
     visibility: hidden !important;
   }
 }
+
+/* A book you're reading: a ribbon bookmark sticking out of its head. */
+.bookmark {
+  position: absolute;
+  z-index: -1;
+  bottom: calc(100% - 8px);
+  left: 56%;
+  width: clamp(7px, 30%, 11px);
+  height: calc(36px * var(--spine-scale));
+  background: linear-gradient(90deg, #f3e6c8, #e2d1ab);
+  /* the cut end of a ribbon */
+  clip-path: polygon(0 0, 50% 22%, 100% 0, 100% 100%, 0 100%);
+  box-shadow: inset -1px 0 0 rgb(0 0 0 / 0.12);
+  pointer-events: none;
+}

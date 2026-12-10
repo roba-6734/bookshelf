@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react';
+import type { ReadingStatus } from '../../data/types';
+import { StatusPicker } from '../book/StatusPicker';
 import { samplePixels } from '../../lib/image/canvas';
 import { buildQueries } from '../../lib/ocr/query';
 import { readCover } from '../../lib/ocr/readCover';
@@ -47,6 +49,20 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
   const [pages, setPages] = useState('');
   const [started, setStarted] = useState('');
   const [finished, setFinished] = useState(today);
+  const [readStatus, setReadStatus] = useState<ReadingStatus>('read');
+  /** The dates follow the status: a book to read has none, one you're reading has no end yet. */
+  const chooseStatus = (s: ReadingStatus) => {
+    setReadStatus(s);
+    if (s === 'read') setFinished((f) => f || today());
+    if (s === 'reading') {
+      setStarted((v) => v || today());
+      setFinished('');
+    }
+    if (s === 'to-read') {
+      setStarted('');
+      setFinished('');
+    }
+  };
   const [picked, setPicked] = useState<BookMatch | null>(null);
   const [titleError, setTitleError] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -149,6 +165,7 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
         year: int(year),
         pageCount: int(pages),
         openLibraryKey: picked ? picked.key : undefined,
+        status: readStatus === 'read' ? undefined : readStatus,
         dateStarted: started || undefined,
         dateFinished: finished || undefined,
       });
@@ -292,14 +309,21 @@ export function DetailsStep({ cover, onBack, onSave }: Props) {
               Pages
               <input value={pages} inputMode="numeric" pattern="[0-9]*" onChange={(e) => setPages(e.target.value)} />
             </label>
-            <label className={controls.field}>
-              Started
-              <input type="date" value={started} max={finished || undefined} onChange={(e) => setStarted(e.target.value)} />
-            </label>
-            <label className={controls.field}>
-              Finished
-              <input type="date" value={finished} min={started || undefined} onChange={(e) => setFinished(e.target.value)} />
-            </label>
+            <div className={styles.wide}>
+              <StatusPicker value={readStatus} onChange={chooseStatus} />
+            </div>
+            {readStatus !== 'to-read' && (
+              <label className={controls.field}>
+                Started
+                <input type="date" value={started} max={finished || undefined} onChange={(e) => setStarted(e.target.value)} />
+              </label>
+            )}
+            {readStatus === 'read' && (
+              <label className={controls.field}>
+                Finished
+                <input type="date" value={finished} min={started || undefined} onChange={(e) => setFinished(e.target.value)} />
+              </label>
+            )}
           </fieldset>
         </div>
       </div>
