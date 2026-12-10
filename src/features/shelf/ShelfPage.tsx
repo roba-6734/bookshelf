@@ -102,12 +102,14 @@ export function ShelfPage() {
     [navigate, search],
   );
   const adding = !!useMatch('/add');
+  const yearOpen = !!useMatch('/year/:year');
+  const thisYear = new Date().getFullYear();
   const addBook = () => navigate({ pathname: '/add', search }, { state: { fromShelf: true } });
   const hasBooks = !!books && books.length > 0;
-  useBackupReminder(books, offShelf === null && !adding && !arrival);
+  useBackupReminder(books, offShelf === null && !adding && !arrival && !yearOpen);
 
   return (
-    <div className={styles.page} inert={offShelf !== null || adding}>
+    <div className={styles.page} inert={offShelf !== null || adding || yearOpen}>
       <header className={styles.header}>
         <ShelfToolbar
           query={query}
@@ -124,7 +126,16 @@ export function ShelfPage() {
           <>
             <div className={styles.tabsRow}>
               <ShelfTabs tabs={tabs} value={shelf?.id ?? status ?? ''} onChange={setShelf} />
-              <SortControl sort={sort} onSort={setSort} />
+              <div className={styles.rowEnd}>
+                <button
+                  type="button"
+                  className={styles.yearLink}
+                  onClick={() => navigate(`/year/${thisYear}`, { state: { fromShelf: true } })}
+                >
+                  Your {thisYear}
+                </button>
+                <SortControl sort={sort} onSort={setSort} />
+              </div>
             </div>
             <div className={styles.statusRow}>
               <p className={styles.status} aria-live="polite">

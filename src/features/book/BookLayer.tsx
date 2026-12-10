@@ -11,6 +11,8 @@ interface Shown {
   id: string;
   /** Opened by picking a spine (so Back returns to the shelf and the book flies). */
   fromShelf: boolean;
+  /** Opened from the year page: closing returns there. */
+  fromYear: boolean;
 }
 
 /**
@@ -27,9 +29,9 @@ export function BookLayer() {
 
   useLayoutEffect(() => {
     if (routeId && routeId !== shown?.id) {
-      const fromShelf = !!(location.state as { fromShelf?: boolean } | null)?.fromShelf;
+      const state = location.state as { fromShelf?: boolean; fromYear?: boolean } | null;
       void loadNotesEditor(); // fetch the editor while the book is in flight
-      setShown({ id: routeId, fromShelf });
+      setShown({ id: routeId, fromShelf: !!state?.fromShelf, fromYear: !!state?.fromYear });
       setPhase('opening');
       openBookStore.set(routeId);
     } else if (!routeId && shown && phase !== 'closing') {
@@ -39,17 +41,20 @@ export function BookLayer() {
 
   const requestClose = useCallback(() => {
     if (!shown) return;
-    if (shown.fromShelf) navigate(-1);
+    if (shown.fromShelf || shown.fromYear) navigate(-1);
     else navigate({ pathname: '/', search: location.search }, { replace: true });
   }, [shown, navigate, location.search]);
 
   const onClosed = useCallback(() => {
     const id = shown?.id;
+    const toYear = shown?.fromYear;
     setShown(null);
     openBookStore.set(null);
     if (id) {
       void deleteAfterClose.runIfPending(id).then((deleted) => {
-        if (!deleted) focusSpine(id);
+        if (deleted) return;
+        if (toYear) document.querySelector<HTMLElement>(`[data-year-book="${id}"]`)?.focus();
+        else focusSpine(id);
       });
     }
   }, [shown]);

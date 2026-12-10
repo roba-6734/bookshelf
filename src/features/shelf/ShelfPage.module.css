@@ -22,6 +22,29 @@
   padding-bottom: 6px;
 }
 
+.rowEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* Your year in books: a quiet way in, in the serif and the lamp's colour */
+.yearLink {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--lamp);
+  font-family: var(--font-text);
+  font-style: italic;
+  font-size: var(--step-16);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
 .header {
   margin-bottom: var(--space-6);
 }
