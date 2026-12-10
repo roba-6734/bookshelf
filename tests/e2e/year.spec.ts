@@ -25,3 +25,18 @@ test('your year: books by month, open one, return', async ({ page }) => {
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('button', { name: `Your ${year}` })).toBeVisible();
 });
+
+/** Year shelves fill themselves from finish dates. */
+test('a year tab shows the books finished that year', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('myLibrary:lastBackupNudge', new Date().toISOString()));
+  await page.goto('/');
+  const year = new Date().getFullYear();
+  await page.getByRole('navigation', { name: 'Shelves' }).getByRole('button', { name: String(year) }).click();
+  await expect(page).toHaveURL(new RegExp(`shelf=${year}`));
+  const status = page.getByText(new RegExp(`^\\d+ books? finished in ${year}\\.`));
+  await expect(status).toBeVisible();
+  const count = Number((await status.textContent())!.match(/^\d+/)![0]);
+  await expect(page.locator('li[data-book-id]')).toHaveCount(count);
+  await page.getByRole('button', { name: `See your ${year}` }).click();
+  await expect(page.getByRole('dialog', { name: new RegExp(`^${year}`) })).toContainText(new RegExp(`You finished ${count} books?`));
+});

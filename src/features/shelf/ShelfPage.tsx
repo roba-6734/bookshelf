@@ -13,6 +13,7 @@ import { useMediaQuery } from '../../ui/useMediaQuery';
 import { matchesQuery, searchWritings, type WritingHit } from '../../lib/search';
 import { place, sameOrder, stepAnchor, type Anchor } from '../../lib/arrange';
 import { sortBooks } from '../../lib/sort';
+import { readingYears } from '../../lib/yearInBooks';
 import { EmptyShelf, Shelf } from './Shelf';
 import { LibraryFooter } from './LibraryFooter';
 import { ShelfTabs, ShelfToolbar, SortControl } from './ShelfToolbar';
@@ -43,10 +44,17 @@ export function ShelfPage() {
   const shelf = userShelves.find((s) => s.id === shelfParam);
   // ?shelf=read|reading|to-read filters by reading status instead
   const status = isStatus(shelfParam) ? shelfParam : undefined;
+  // ?shelf=2026: the books you finished that year, a shelf that fills itself
+  const years = useMemo(() => (books ? readingYears(books) : []), [books]);
+  const yearShelf = /^\d{4}$/.test(shelfParam) && years.includes(Number(shelfParam)) ? Number(shelfParam) : undefined;
   const tabs = useMemo(
-    () => [...STATUSES.map((s) => ({ id: s, name: STATUS_LABELS[s] })), ...userShelves],
+    () => [
+      ...STATUSES.map((s) => ({ id: s, name: STATUS_LABELS[s] })),
+      ...years.map((y) => ({ id: String(y), name: String(y) })),
+      ...userShelves,
+    ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [userShelves.map((s) => s.id + s.name).join()],
+    [userShelves.map((s) => s.id + s.name).join(), years.join()],
   );
   const [removing, setRemoving] = useState(false);
 
@@ -61,12 +69,13 @@ export function ShelfPage() {
               (b) =>
                 b.id !== waiting &&
                 (!shelf || b.shelfIds.includes(shelf.id)) &&
-                (!status || statusOf(b) === status),
+                (!status || statusOf(b) === status) &&
+                (!yearShelf || (statusOf(b) === 'read' && !!b.dateFinished?.startsWith(`${yearShelf}-`))),
             ),
             sort,
           )
         : [],
-    [books, sort, waiting, shelf, status],
+    [books, sort, waiting, shelf, status, yearShelf],
   );
   const arrived = arrival?.ready ? books?.find((b) => b.id === arrival.id) : undefined;
 
@@ -106,7 +115,7 @@ export function ShelfPage() {
     [sorted, query, writingHits],
   );
   // In your own order a move changes no key above, so the order itself is part of it.
-  const layoutKey = `${sort}|${shelf?.id ?? status ?? ''}|${sorted.length}${
+  const layoutKey = `${sort}|${shelf?.id ?? status ?? yearShelf ?? ''}|${sorted.length}${
     sort === 'mine' ? `|${sorted.map((b) => b.id).join()}` : ''
   }`;
   const arrange = useMemo(() => {
@@ -162,7 +171,7 @@ export function ShelfPage() {
         ) : (
           <>
             <div className={styles.tabsRow}>
-              <ShelfTabs tabs={tabs} value={shelf?.id ?? status ?? ''} onChange={setShelf} />
+              <ShelfTabs tabs={tabs} value={shelf?.id ?? status ?? (yearShelf ? String(yearShelf) : '')} onChange={setShelf} />
               <div className={styles.rowEnd}>
                 <button
                   type="button"
@@ -186,6 +195,17 @@ export function ShelfPage() {
                     </>
                   ) : status && sorted.length > 0 ? (
                     STATUS_COUNT[status](sorted.length)
+                  ) : yearShelf ? (
+                    <>
+                      {plural(sorted.length)} finished in {yearShelf}.{' '}
+                      <button
+                        type="button"
+                        className={styles.textButton}
+                        onClick={() => navigate(`/year/${yearShelf}`, { state: { fromShelf: true } })}
+                      >
+                        See your {yearShelf}
+                      </button>
+                    </>
                   ) : null
                 ) : matches.size === 0 ? (
                   <>
@@ -199,7 +219,7 @@ export function ShelfPage() {
                     writingHits.length ? `, ${writingHits.length} by your notes or quotes` : ''
                   }.`
                 )}
-                {sort === 'mine' && !matches && !shelf && !(status && sorted.length > 0) && (
+                {sort === 'mine' && !matches && !shelf && !yearShelf && !(status && sorted.length > 0) && (
                   <span className={styles.hint}>
                     {coarse
                       ? 'To move a book, press and hold it, then drag.'
