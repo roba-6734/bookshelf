@@ -2,6 +2,7 @@ import { useRef, useState, type Ref } from 'react';
 import { library } from '../../data/library';
 import type { Book } from '../../data/types';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { CoverObject } from './CoverObject';
 import { DateSlip } from './DateSlip';
 import { EditDetails } from './EditDetails';
 import { ShelfPicker } from './ShelfPicker';
@@ -31,15 +32,7 @@ export function TitlePage({ book, coverUrl, titleId, headingRef, onDelete }: Pro
   return (
     <div className={styles.titlePage}>
       <div className={styles.head}>
-        <div className={styles.cover} style={{ aspectRatio: book.coverAspect ?? 0.66 }}>
-          {coverUrl ? (
-            <img src={coverUrl} alt={`Cover of ${book.title}`} />
-          ) : !book.coverBlobId ? (
-            <span className={styles.cloth} style={{ color: book.spineTextColor }} aria-hidden="true">
-              {book.title}
-            </span>
-          ) : null}
-        </div>
+        <CoverObject book={book} coverUrl={coverUrl} />
         <div className={styles.titleBlock} hidden={editing}>
           <h2
             id={titleId}

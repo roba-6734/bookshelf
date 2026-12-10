@@ -1,5 +1,5 @@
-import { motion } from 'motion/react';
-import { memo, type CSSProperties, type Ref } from 'react';
+import { animate, motion } from 'motion/react';
+import { memo, useLayoutEffect, useRef, type CSSProperties, type Ref } from 'react';
 import type { Book } from '../../data/types';
 import type { SpineLayout } from './spineLayout';
 import { arrivalStore } from '../add/arrivalStore';
@@ -29,6 +29,31 @@ const ARRIVE_FROM = { x: 160, rotate: 5, opacity: 0 };
 const ARRIVE_TO = { x: 0, rotate: 0, opacity: 1 };
 const ARRIVE_SPRING = { type: 'spring', bounce: 0.3, visualDuration: 0.6 } as const;
 
+/*
+ * Weight: a book that changes place on a re-sort lifts a little off the ledge,
+ * travels, and settles with a small bounce, instead of gliding flat.
+ */
+const LIFT = { y: [0, -10, 0, -2, 0] };
+const LIFT_TIMING = { duration: 0.55, times: [0, 0.32, 0.7, 0.85, 1], ease: 'easeOut' as const };
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/**
+ * Lifts the book when a re-sort moves it. Its untransformed place (offsetLeft
+ * and offsetTop ignore the FLIP transform) is compared before and after.
+ */
+function useLiftOnMove(ref: React.RefObject<HTMLDivElement | null>, layoutKey: string, arriving: boolean) {
+  const last = useRef<{ key: string; x: number; y: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement;
+    if (!el) return;
+    const now = { key: layoutKey, x: el.offsetLeft, y: el.offsetTop };
+    const before = last.current;
+    last.current = now;
+    if (!before || before.key === layoutKey || arriving || reducedMotion()) return;
+    if (before.x !== now.x || before.y !== now.y) animate(ref.current!, LIFT, LIFT_TIMING);
+  });
+}
+
 function landed(id: string) {
   arrivalStore.done(id);
 }
@@ -45,11 +70,15 @@ export const Spine = memo(function Spine({
   onOpen,
   onFocus,
 }: SpineProps) {
+  const liftRef = useRef<HTMLDivElement>(null);
+  useLiftOnMove(liftRef, layoutKey, arriving);
   const style = {
     '--spine-w': `${layout.width}px`,
     '--spine-h': `${layout.height}px`,
     '--spine-bg': book.spineColor,
     '--spine-fg': book.spineTextColor,
+    // how far the book reaches back into the shelf: its cover's width
+    '--spine-d': `${Math.round(layout.height * (book.coverAspect ?? 0.66))}px`,
   } as CSSProperties;
 
   return (
@@ -66,20 +95,31 @@ export const Spine = memo(function Spine({
         onAnimationComplete: () => landed(book.id),
       })}
       data-book-id={book.id}
+      data-dimmed={dimmed || undefined}
+      data-away={away || undefined}
     >
-      <button
-        ref={buttonRef}
-        type="button"
-        className={styles.spine}
-        data-dimmed={dimmed || undefined}
-        data-away={away || undefined}
-        tabIndex={tabbable ? 0 : -1}
-        aria-label={`${book.title} by ${book.author}${dimmed ? ', not a match' : ''}`}
-        onClick={() => onOpen(book.id)}
-        onFocus={() => onFocus(book.id)}
-      >
-        <SpineLettering layout={layout} />
-      </button>
+      <div ref={liftRef} className={styles.lift}>
+        {/* The book in hand: it tilts as a whole, top edge and all. A <button>
+            flattens 3D children, so the top edge is the button's sibling. */}
+        <div className={styles.book} data-part="book">
+          <span className={styles.head} data-part="head" aria-hidden="true" />
+          <button
+            ref={buttonRef}
+            type="button"
+            className={styles.spine}
+            data-dimmed={dimmed || undefined}
+            data-away={away || undefined}
+            tabIndex={tabbable ? 0 : -1}
+            aria-label={`${book.title} by ${book.author}${dimmed ? ', not a match' : ''}`}
+            onClick={() => onOpen(book.id)}
+            onFocus={() => onFocus(book.id)}
+            data-spine
+          >
+            <span className={styles.sheen} data-part="sheen" aria-hidden="true" />
+            <SpineLettering layout={layout} />
+          </button>
+        </div>
+      </div>
     </motion.li>
   );
 });

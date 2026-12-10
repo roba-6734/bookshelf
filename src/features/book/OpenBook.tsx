@@ -139,7 +139,11 @@ export function OpenBook({ bookId, phase, animateFromShelf, onOpened, onClosed, 
 
   function finishOpen() {
     onOpened();
-    headingRef.current?.focus({ preventScroll: true });
+    // Start screen readers at the title, unless you've already gone somewhere
+    // inside the book (say, started typing a note while it was still opening).
+    const active = document.activeElement;
+    const dialog = dialogRef.current;
+    if (!dialog?.contains(active) || active === dialog) headingRef.current?.focus({ preventScroll: true });
   }
 
   async function playOpen() {
@@ -194,7 +198,14 @@ export function OpenBook({ bookId, phase, animateFromShelf, onOpened, onClosed, 
     await animate(box, { rotateY: 90 }, { duration: d(0.3), ease: EASE_IN_OUT });
     const { rotateY: _r, ...back } = shelfPose(rect);
     animate(backdrop, { opacity: 0 }, { duration: d(0.38), ease: 'linear' });
-    await animate(box, back, { duration: d(0.4), ease: EASE_IN_OUT });
+    // Back into its slot from a little above; it lands, rebounds a touch, and settles on the ledge.
+    const above = Math.min(14, rect.height * 0.06);
+    await animate(box, { ...back, y: back.y - above }, { duration: d(0.38), ease: EASE_IN_OUT });
+    await animate(
+      box,
+      { y: [back.y - above, back.y, back.y - above * 0.25, back.y] },
+      { duration: d(0.34), times: [0, 0.45, 0.72, 1], ease: ['easeIn', 'easeOut', 'easeIn'] },
+    );
     onClosed();
   }
 

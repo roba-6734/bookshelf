@@ -1,0 +1,151 @@
+/*
+ * A box in 3D: the front board faces you; the spine, the page edges and the
+ * back board stand behind it, reaching --d (the book's depth) into the page.
+ */
+.stage {
+  position: relative;
+  width: 100%;
+  perspective: 1100px;
+  cursor: grab;
+  touch-action: pan-y; /* a vertical swipe still scrolls the page */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+
+/* The global focus ring sits on the stage, so it stays put while the book turns. */
+
+/* A soft shadow on the page; it stays put while the book turns above it. */
+.shadow {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: -4px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.35);
+  filter: blur(10px);
+  pointer-events: none;
+}
+
+.box {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  /* turn about the middle of the book, not its front board */
+  transform-origin: 50% 50% calc(var(--d) / -2);
+}
+
+.box > div {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.front {
+  inset: 0;
+  background: var(--board);
+  border-radius: 1px 3px 3px 1px;
+  overflow: hidden;
+  box-shadow: inset 6px 0 6px -4px rgb(0 0 0 / 0.35);
+}
+
+.front img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* No photo: a plain cloth binding with the title stamped on it. */
+.cloth {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 12%;
+  color: var(--board-fg);
+  font-weight: 640;
+  font-stretch: 87.5%;
+  font-size: var(--step-16);
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.back {
+  inset: 0;
+  transform: translateZ(calc(var(--d) * -1)) rotateY(180deg);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.18), transparent 12%),
+    var(--board);
+  border-radius: 3px 1px 1px 3px;
+}
+
+/* Left face: the spine, lettered as on the shelf. */
+.spine {
+  top: 0;
+  left: calc(var(--d) * -1);
+  width: var(--d);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7.5% 0 5%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent 28%, transparent 68%, rgb(0 0 0 / 0.22)),
+    var(--board);
+  color: var(--board-fg);
+  line-height: 1.08;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.spineTitle,
+.spineAuthor {
+  writing-mode: vertical-rl;
+  overflow: hidden;
+}
+
+.spineTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-weight: 620;
+}
+
+.spineAuthor {
+  font-weight: 480;
+}
+
+/* Right face: the fore-edge, the page block between the boards. */
+.fore {
+  top: 2px;
+  left: calc(100% - 2px);
+  width: var(--d);
+  height: calc(100% - 4px);
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.08), transparent 20%, transparent 80%, rgb(0 0 0 / 0.12)),
+    repeating-linear-gradient(90deg, #efe9da 0 1px, #dcd5c2 1px 2px);
+}
+
+/* Top face: the head of the page block. */
+.top {
+  left: 0;
+  bottom: calc(100% - 2px);
+  width: calc(100% - 2px);
+  height: var(--d);
+  transform-origin: center bottom;
+  transform: rotateX(89.9deg);
+  background:
+    linear-gradient(90deg, var(--board) 0 3px, transparent 3px),
+    repeating-linear-gradient(0deg, #efe9da 0 1px, #dcd5c2 1px 2px);
+}

@@ -12,37 +12,6 @@
   align-items: end;
 }
 
-.cover {
-  width: 100%;
-  background: var(--board);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.2),
-    0 10px 24px -12px rgb(0 0 0 / 0.45);
-  border-radius: 1px 3px 3px 1px;
-  overflow: hidden;
-}
-
-/* No photo: a plain cloth binding with the title stamped on it. */
-.cloth {
-  display: grid;
-  place-items: center;
-  height: 100%;
-  padding: 12%;
-  font-weight: 640;
-  font-stretch: 87.5%;
-  font-size: var(--step-16);
-  line-height: 1.2;
-  text-align: center;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.cover img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .titleBlock[hidden] {
   display: none;
 }

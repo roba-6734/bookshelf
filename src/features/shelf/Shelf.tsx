@@ -3,6 +3,7 @@ import type { Book } from '../../data/types';
 import { layoutSpine, useFontsReady, useSpineScale } from './spineLayout';
 import { Spine } from './Spine';
 import { useShelfKeyboard } from './useShelfKeyboard';
+import { useSpineTilt } from './useSpineTilt';
 import styles from './Shelf.module.css';
 
 interface ShelfProps {
@@ -31,10 +32,11 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
     [books, matches],
   );
   const { activeId, setActiveId, register, onKeyDown } = useShelfKeyboard(navigable);
+  const tilt = useSpineTilt();
 
   return (
     <div className={styles.stack}>
-      <ul className={styles.rows} aria-label="Bookshelf" aria-describedby="shelf-keys" onKeyDown={onKeyDown}>
+      <ul className={styles.rows} aria-label="Bookshelf" aria-describedby="shelf-keys" onKeyDown={onKeyDown} {...tilt}>
         {books.map((b) => (
           <Spine
             key={b.id}

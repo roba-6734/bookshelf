@@ -450,3 +450,28 @@ Added with `vite-plugin-pwa` (approved). Production builds only; the dev server 
 - **Updates ask first:** `registerType: 'prompt'`. A waiting version shows "A new version is ready. Reload / Later", a toast that stays until answered, because a silent reload could cut off a note being typed. The app checks for a new version hourly while open. On first install a quiet toast says "My Library now works offline."
 - Verified on the production build (`vite preview`) at 390px: controlled by the worker, no installability errors, the offline toast, offline reload of the shelf and of a book's URL, OCR reading "FRANKENSTEIN" with the network off.
 - Not verified: installing on a real phone (Android Chrome, iOS Safari's "Add to Home Screen"), and the update prompt across two real deploys.
+
+### Tactile pass (2026-12-10)
+
+Prompted by Stripe Press's book pages. Its site was blocked to me in both browsers, so this rests on third-party write-ups: the designer's own page, a Framer recreation of its hover, a PageProofer teardown, and Codrops on Obys Design Books. I took the patterns: books as solid objects, a pointer-following lean with a moving highlight, a colour field per book, weight in motion. I did not take its look (dark ground, gold foil, serif, sticky two-column page).
+
+1. **Spines answer the pointer** (`shelf/useSpineTilt.ts`). One delegated listener on the shelf. The book under the pointer leans towards it: turned up to ±9° towards the pointer's side, and tipped 3–9° forward, more when you reach for the head. A soft lamp-coloured highlight (soft-light blend) slides along the cloth with the pointer. On a phone it only happens while a finger is down. It's off with reduced motion. *Revised decision:* `--lamp` was "only a faint static glow"; it now also lights the book in hand, the only place it moves.
+2. **Volume.** The cloth weave was already there. New: a flat strip of page edges between the two boards shows above the head when a book tips forward, with its height following the tip. There's also a faint catchlight on every spine's head (the lamp is top-left), and keyboard focus lifts the book into the same pose.
+3. **Turn the book in your hands** (`book/CoverObject.tsx`). The title page cover is now a box: front, lettered spine, page edges, top, back board. It leans towards the pointer. Dragging, or ← → (45° steps) and ↑ ↓, turns it. Let go, or Home, or leave it, and it springs back the short way round (spring stiffness 170, damping 19, one small overshoot). The focus ring stays on the cover's frame while the book turns. With reduced motion it doesn't lean, and it returns without the spring. `touch-action: pan-y`, so a vertical swipe still scrolls.
+4. **Each book colours the room.** The open book's backdrop mixes 16% of its spine colour into the dusk, with a 24% glow behind the book. The close button measures 7.6:1 to 11.3:1 across all 13 seed books (AA needs 4.5:1).
+5. **Weight.** A book that a re-sort moves lifts 10px, travels, and settles with a 2px rebound (0.55s). The book flying back to the shelf comes down from just above its slot, lands, rebounds a touch and settles; it never dips below the ledge.
+
+**Performance, measured on 300 books in Chromium:**
+- *First attempt:* a true 3D top face, CSS variables and `:has()` selectors. That doubled style recalculation, and a fast pointer sweep at 4× CPU dropped from 60 to 30fps.
+- *Fixes, one bisected cause at a time:*
+  - inline transforms written only on the three moving elements (a variable on the slot restyled everything that inherits it);
+  - attribute flags on the slot instead of `:has()`;
+  - the top face drawn flat and scaled by transform instead of as a 3D plane (Chrome also skips planes at exactly 90°, and `<button>` flattens 3D children);
+  - `visibility` instead of `display` for the top face, so showing it needs no layout;
+  - measuring a spine once on entry, reading before writing.
+- *Result:* unthrottled, a sweep costs the same CPU as before. At 4× it's still about 15–20% more, from blending the highlight on the moving book. A 300-book re-sort with the lift holds 60fps median at 4×.
+- The re-sort lift is detected per spine by comparing `offsetLeft`/`offsetTop` before and after, because motion's `onLayoutAnimationStart` never fired here.
+
+**Bug found by the smoke test along the way:** when the opening sequence finished, it moved focus to the title even if you'd already tapped into your notes. On a phone that could cut off a note typed during the opening. Focus now moves to the title only if you haven't gone somewhere inside the book yourself.
+
+**Not verified:** Safari and Firefox, a real phone's feel, and the tilt with a real trackpad.

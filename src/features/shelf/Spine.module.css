@@ -6,6 +6,87 @@
   height: var(--row-h);
 }
 
+/* Carries the re-sort lift (see Spine.tsx). */
+.lift {
+  display: flex;
+  align-items: flex-end;
+  /* the eye: a little above the shelf, as when you stand in front of it */
+  perspective: 700px;
+  perspective-origin: 50% -8%;
+}
+
+/*
+ * The book in hand. It tilts as a whole: lifted off the ledge, its head tipped
+ * towards you, turned towards the pointer. useSpineTilt sets the variables and
+ * flags on the slot; plain attribute selectors keep restyling to this one book.
+ */
+.book {
+  position: relative;
+  display: flex;
+  transform-origin: 50% 100%;
+  transition:
+    transform 260ms var(--ease-out),
+    opacity 200ms linear;
+}
+
+/* Lifted in its resting pose. Following the pointer, inline transforms take over. */
+.slot:is([data-tilt], [data-kbd]) .book {
+  transform: translateY(-9px) rotateX(-7deg) scale(1.03);
+}
+
+.slot[data-tilt] .book {
+  /* following the pointer: short and linear, so it tracks without lag or wobble */
+  transition:
+    transform 90ms linear,
+    opacity 200ms linear;
+}
+
+.slot[data-dimmed] .book {
+  opacity: 0.22;
+}
+
+/* Off the shelf (open): a gap where it stood. No transition, so the flying
+   book takes over in the same frame. */
+.slot[data-away] .book {
+  opacity: 0;
+  transition: none;
+}
+
+/*
+ * The top of the book: page edges between the two boards, reaching back into
+ * the shelf. Drawn flat, as the strip you would see: it is scaled to how far
+ * the head is tipped towards you (depth x sin of the tip plus the eye's angle),
+ * and its sides taper as they recede. A true 3D plane looked the same but cost
+ * a lot more on a full shelf (DESIGN_NOTES, 2026-12-10). Scaling, not resizing,
+ * so following the pointer never triggers layout. Only the book in hand has it.
+ */
+.head {
+  visibility: hidden; /* not display: none, so showing it needs no layout */
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  width: 100%;
+  height: calc(var(--spine-d) * 0.25);
+  transform-origin: 50% 100%;
+  /* resting tip (7deg + 3deg for the eye): sin(10deg) x 0.5 / 0.25 */
+  transform: scaleY(0.347);
+  clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+  background:
+    /* the back of the bay swallows the far end */
+    linear-gradient(to top, transparent 15%, rgb(0 0 0 / 0.55)),
+    /* the spine's own top, nearest you */
+    linear-gradient(to top, var(--spine-bg) 2px, transparent 2px),
+    /* boards either side */
+    linear-gradient(90deg, var(--spine-bg) 2px, transparent 2px, transparent calc(100% - 2px), var(--spine-bg) calc(100% - 2px)),
+    /* the page block */
+    repeating-linear-gradient(90deg, #ece6d6 0 1px, #d6cfbb 1px 2px);
+  pointer-events: none;
+}
+
+.slot:is([data-tilt], [data-lifted], [data-kbd]) .head {
+  visibility: visible;
+}
+
 /* Cloth weave: a tiny tiled noise, shared by every spine. */
 .spine {
   --cloth: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -22,22 +103,20 @@
   border: 0;
   border-radius: 1px 1px 0 0;
   background-color: var(--spine-bg);
-  /* head and tail bands, then the curve of a rounded spine */
+  /* head and tail bands, the lamp catching the head, then the curve of a rounded spine */
   background-image:
     linear-gradient(var(--spine-fg), var(--spine-fg)),
     linear-gradient(var(--spine-fg), var(--spine-fg)),
+    linear-gradient(rgb(255 255 255 / 0.1), transparent 22%),
     linear-gradient(90deg, rgb(255 255 255 / 0.14), transparent 28%, transparent 68%, rgb(0 0 0 / 0.22));
-  background-size: 100% 1px, 100% 1px, 100% 100%;
-  background-position: 0 calc(8px * var(--spine-scale)), 0 calc(100% - 6px * var(--spine-scale)), 0 0;
+  background-size: 100% 1px, 100% 1px, 100% 100%, 100% 100%;
+  background-position: 0 calc(8px * var(--spine-scale)), 0 calc(100% - 6px * var(--spine-scale)), 0 0, 0 0;
   background-repeat: no-repeat;
   color: var(--spine-fg);
   /* the lamp is top-left, so each book throws a shadow to its right */
   box-shadow: 3px 0 5px -1px rgb(0 0 0 / 0.42);
   cursor: pointer;
-  transform-origin: 50% 100%;
-  transition:
-    transform var(--dur-quick) var(--ease-out),
-    opacity 200ms linear;
+  overflow: hidden; /* clips the sliding highlight */
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -52,8 +131,40 @@
 }
 
 /*
+ * The lamp's highlight on the cloth: a soft band that slides along the spine
+ * with the pointer, as if you were turning the book under the light. At rest
+ * (and for keyboard focus) it sits near the head, where the lamp is.
+ */
+.sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 24%,
+    color-mix(in srgb, var(--lamp) 70%, white) 50%,
+    transparent 76%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transform: translateY(-32%);
+  transition: opacity 200ms linear;
+  pointer-events: none;
+}
+
+.slot:is([data-tilt], [data-kbd]) .sheen {
+  opacity: 0.75;
+}
+
+.spine:focus-visible {
+  /* violet would vanish against the dark bay, so the ring is paper-white */
+  outline: 2px solid var(--wove);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+/*
  * Pulled forward off the shelf: a deeper shadow on the back of the bay.
- * It lives on the slot, not the button, because the lifted button's transform
+ * It lives on the slot, not the book, because the lifted book's transform
  * makes it a stacking context and a shadow inside it would darken the cloth.
  */
 .slot::before {
@@ -71,46 +182,12 @@
   pointer-events: none;
 }
 
-.slot:has(> .spine:hover),
-.slot:has(> .spine:focus-visible) {
+.slot:is([data-tilt], [data-kbd]) {
   z-index: 1;
 }
 
-.slot:has(> .spine:focus-visible)::before {
+.slot:is([data-tilt], [data-kbd])::before {
   opacity: 1;
-}
-
-@media (hover: hover) {
-  .spine:hover {
-    transform: perspective(700px) translateY(-9px) rotateX(-7deg) scale(1.03);
-  }
-  .slot:has(> .spine:hover)::before {
-    opacity: 1;
-  }
-}
-
-.spine:focus-visible {
-  transform: perspective(700px) translateY(-9px) rotateX(-7deg) scale(1.03);
-  /* violet would vanish against the dark bay, so the ring is paper-white */
-  box-shadow: 3px 0 5px -1px rgb(0 0 0 / 0.42);
-  outline: 2px solid var(--wove);
-  outline-offset: 3px;
-  border-radius: 1px;
-}
-
-.spine:active {
-  transform: perspective(700px) translateY(-6px) rotateX(-4deg) scale(1.02);
-}
-
-.spine[data-dimmed] {
-  opacity: 0.22;
-}
-
-/* Off the shelf (open): a gap where it stood. No transition, so the flying
-   book takes over in the same frame. */
-.spine[data-away] {
-  opacity: 0;
-  transition: none;
 }
 
 .title,
@@ -144,9 +221,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spine:hover,
-  .spine:focus-visible,
-  .spine:active {
-    transform: none;
+  .slot .book {
+    transform: none !important;
+  }
+  .slot .head {
+    visibility: hidden !important;
   }
 }

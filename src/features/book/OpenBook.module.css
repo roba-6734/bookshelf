@@ -9,7 +9,16 @@
 .backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(26 30 27 / 0.64);
+  /*
+   * The room takes on the book's colour: its cloth tints the dusk around it,
+   * strongest just behind the book, as if the binding were catching the lamp.
+   * Kept dark enough for the paper-white close button (checked at AA against
+   * the palest spines).
+   */
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 42%, color-mix(in oklab, var(--board) 24%, transparent), transparent 72%),
+    color-mix(in oklab, var(--board) 16%, rgb(24 27 25 / 0.8));
+  transition: background-color 300ms linear;
 }
 
 /* Two pages on the open boards. The boards show as a thin edge all round. */
