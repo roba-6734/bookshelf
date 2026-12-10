@@ -66,7 +66,6 @@
 
 .plant {
   --h: 132px;
-  margin-right: var(--space-2);
   /* the pot stands on the board; the trailing leaves hang over its edge
      (18 of the drawing's 132 units, see Plant in Decor.tsx) */
   margin-bottom: calc(var(--h) * var(--spine-scale) * -18 / 132);
@@ -76,7 +75,59 @@
 
 .candle {
   --h: 84px;
+}
+
+.mug {
+  --h: 52px;
+}
+
+.lamp {
+  --h: 128px;
+  position: relative;
+  z-index: 1; /* its light falls over the nearest books */
+}
+
+.bookend {
+  --h: 96px;
+}
+
+.pile {
+  --h: 44px;
+}
+
+/* a little air between the books and whatever stands at either end */
+.decor[data-side='start'] {
+  margin-right: var(--space-2);
+}
+
+.decor[data-side='end'] {
   margin-left: var(--space-3);
+}
+
+/* a bookend stands right against the books */
+.bookend[data-side='start'] {
+  margin-right: 1px;
+}
+
+.bookend[data-side='end'] {
+  margin-left: 1px;
+}
+
+/*
+ * The wood. Walnut is the default (tokens.css); oak is lighter and warmer,
+ * ebonised nearly black. Only the shelf changes: the room and the year
+ * page's case stay walnut.
+ */
+.stack[data-wood='oak'] {
+  --walnut: #9c6f42;
+  --walnut-light: #c1925e;
+  --walnut-dark: #5e3f22;
+}
+
+.stack[data-wood='ebony'] {
+  --walnut: #2c2622;
+  --walnut-light: #4b413a;
+  --walnut-dark: #151110;
 }
 
 /* The empty bay: one line and one action, standing on the ledge. */
@@ -92,7 +143,7 @@
   height: auto;
 }
 
-.emptyRow .candle {
+.emptyRow .decor[data-side='end'] {
   margin-left: auto;
 }
 
@@ -136,10 +187,10 @@
   .stack {
     --upright: var(--space-2);
   }
-  .plant {
+  .decor[data-side='start'] {
     margin-right: 0;
   }
-  .candle {
+  .decor[data-side='end'] {
     margin-left: var(--space-2);
   }
   .rows {
@@ -149,7 +200,7 @@
     gap: var(--space-3);
     padding-inline: var(--space-2);
   }
-  .emptyRow .candle {
+  .emptyRow .decor[data-side='end'] {
     display: none;
   }
 }

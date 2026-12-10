@@ -6,6 +6,7 @@ import { formatDay } from '../../lib/dates';
 import { ConfirmDialog } from '../../ui/ConfirmDialog';
 import { toast } from '../../ui/toast';
 import { EXPORTED_EVENT, exportLibrary } from './exportLibrary';
+import { ShelfStyleControl } from './ShelfStyleControl';
 import { SoundToggle } from './SoundToggle';
 import styles from './LibraryFooter.module.css';
 
@@ -82,6 +83,7 @@ export function LibraryFooter({ bookCount }: { bookCount: number }) {
         </button>
       </div>
       {bookCount > 0 && <SoundToggle />}
+      {bookCount > 0 && <ShelfStyleControl />}
       <input
         ref={fileRef}
         type="file"

@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import type { Anchor, Step } from '../../lib/arrange';
 import type { Book } from '../../data/types';
 import { layoutSpine, useFontsReady, useSpineScale } from './spineLayout';
-import { Candle, Plant } from './Decor';
+import { ShelfDecor, useShelfStyle } from './ShelfDecor';
 import { Spine } from './Spine';
 import { useShelfDrag } from './useShelfDrag';
 import { useShelfKeyboard } from './useShelfKeyboard';
@@ -45,10 +45,11 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
   );
   const tilt = useSpineTilt();
   const listRef = useRef<HTMLUListElement>(null);
+  const dress = useShelfStyle();
   useShelfDrag(listRef, !!arrange, (id, anchor) => arrange?.drop(id, anchor));
 
   return (
-    <div className={styles.stack}>
+    <div className={styles.stack} data-wood={dress.wood}>
       <ul
         ref={listRef}
         className={styles.rows}
@@ -58,9 +59,7 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
         onKeyDown={onKeyDown}
         {...tilt}
       >
-        <li className={`${styles.decor} ${styles.plant}`} aria-hidden="true">
-          <Plant />
-        </li>
+        <ShelfDecor kind={dress.start} side="start" />
         {books.map((b) => (
           <Spine
             key={b.id}
@@ -76,9 +75,7 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
             onFocus={setActiveId}
           />
         ))}
-        <li className={`${styles.decor} ${styles.candle}`} aria-hidden="true">
-          <Candle />
-        </li>
+        <ShelfDecor kind={dress.end} side="end" />
       </ul>
       <p id="shelf-keys" className="visually-hidden">
         Use the arrow keys to move between books, and Enter to open one.
@@ -89,21 +86,18 @@ export function Shelf({ books, matches, layoutKey, offShelfId, arrivingId, onOpe
 }
 
 export function EmptyShelf({ onAdd }: { onAdd: () => void }) {
+  const dress = useShelfStyle();
   return (
-    <div className={styles.stack}>
+    <div className={styles.stack} data-wood={dress.wood}>
       <div className={`${styles.rows} ${styles.emptyRow}`}>
-        <div className={`${styles.decor} ${styles.plant}`} aria-hidden="true">
-          <Plant />
-        </div>
+        <ShelfDecor kind={dress.start} side="start" as="div" />
         <div className={styles.emptyCopy}>
           <p className={styles.emptyText}>Your shelf is empty.</p>
           <button type="button" className={styles.primary} onClick={onAdd} data-add-book>
             Add your first book
           </button>
         </div>
-        <div className={`${styles.decor} ${styles.candle}`} aria-hidden="true">
-          <Candle />
-        </div>
+        <ShelfDecor kind={dress.end} side="end" as="div" />
       </div>
     </div>
   );

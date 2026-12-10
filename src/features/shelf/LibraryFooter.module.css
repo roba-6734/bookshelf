@@ -65,3 +65,22 @@
     background: color-mix(in srgb, var(--candle) 88%, white);
   }
 }
+
+/* On a phone, the shelf's three menus line up: label, then menu */
+@media (max-width: 600px) {
+  .styleRow {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .styleRow > .note {
+    grid-column: 1 / -1;
+  }
+  .styleRow > label {
+    display: contents;
+  }
+  .styleRow select {
+    width: 100%;
+  }
+}
